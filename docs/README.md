@@ -159,7 +159,40 @@ Aircraft settings:
 | `initial_time_seconds` | Nonnegative integer; defaults to `0`. |
 | `initial_mass_fraction` | Fraction in `[0, 1]`; defaults to `0.5`. |
 | `env_csv_file` | Optional truth-weather CSV; omission uses zero wind. |
-| `env_data_index` | `time` (default) or `dtg`, the distance-to-go reported by the bench.
+| `env_data_index` | `time` (default) or `dtg`, the distance-to-go reported by the bench. |
+| `fms_test_bench` | Optional file paths passed to the bench factory during aircraft setup. |
+
+### FMS test bench inputs
+
+Each aircraft can supply any of these paths. 
+
+```yaml
+aircraft:
+  - ac_type: REPLACE_WITH_AIRCRAFT_CODE
+    speed_management_type: pitch
+    fms_test_bench:
+      rta_clearance_file: inputs/clearance.txt
+      flight_plan_file: inputs/route.txt
+      forecast_weather_file: inputs/forecast.txt
+```
+
+TAFT resolves these paths relative to the scenario YAML and accepts absolute
+paths. The bench decides which files it needs and opens and validates them in
+its own formats, exact format TBD. `forecast_weather_file` goes to the bench for prediction.
+`env_csv_file` supplies the truth weather the aircraft model flies through.
+
+The factory can use the resolved paths when it constructs a bench for each
+aircraft. Omitted paths are empty in `aircraft.fms_test_bench_inputs`.
+
+```cpp
+namespace taft = mitre::oss::taft;
+
+taft::TestFrameworkScenario scenario(
+      configuration, [](const taft::AircraftConfiguration &aircraft, int aircraft_id) {
+         return std::make_shared<MyFmsTestBench>(aircraft.fms_test_bench_inputs, aircraft_id);
+      });
+scenario.SimulateAllIterations();
+```
 
 Logging is configured by `log4cplus.properties`; the repository and binary
 packages include a starting configuration.
