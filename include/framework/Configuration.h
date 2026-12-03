@@ -27,6 +27,12 @@ struct RunConfiguration {
    std::vector<std::filesystem::path> scenario_files;
 };
 
+struct FmsTestBenchInputs {
+   std::filesystem::path rta_clearance_file;
+   std::filesystem::path flight_plan_file;
+   std::filesystem::path forecast_weather_file;
+};
+
 struct AircraftConfiguration {
    std::string ac_type;
    std::string speed_management_type;
@@ -34,6 +40,7 @@ struct AircraftConfiguration {
    double initial_mass_fraction{0.5};
    std::filesystem::path env_csv_file;
    std::string env_data_index{"time"};
+   FmsTestBenchInputs fms_test_bench_inputs;
 };
 
 struct ScenarioConfiguration {

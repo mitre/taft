@@ -97,7 +97,7 @@ class ConfigurationReader {
    AircraftConfiguration Aircraft(const YAML::Node &node, const std::string &field) const {
       Map(node, field,
           {"ac_type", "speed_management_type", "initial_time_seconds", "initial_mass_fraction", "env_csv_file",
-           "env_data_index"});
+           "env_data_index", "fms_test_bench"});
       AircraftConfiguration config;
       config.ac_type = String(node["ac_type"], field + ".ac_type");
       config.speed_management_type = String(node["speed_management_type"], field + ".speed_management_type");
@@ -113,6 +113,13 @@ class ConfigurationReader {
       config.env_data_index = Optional<std::string>(node, "env_data_index", field, "time");
       if (config.env_data_index != "time" && config.env_data_index != "dtg")
          Fail(field + ".env_data_index", "expected time or dtg");
+      if (const auto bench = node["fms_test_bench"]) {
+         const auto bench_field = field + ".fms_test_bench";
+         Map(bench, bench_field, {"rta_clearance_file", "flight_plan_file", "forecast_weather_file"});
+         config.fms_test_bench_inputs.rta_clearance_file = OptionalPath(bench, "rta_clearance_file", bench_field);
+         config.fms_test_bench_inputs.flight_plan_file = OptionalPath(bench, "flight_plan_file", bench_field);
+         config.fms_test_bench_inputs.forecast_weather_file = OptionalPath(bench, "forecast_weather_file", bench_field);
+      }
       return config;
    }
 
