@@ -63,6 +63,9 @@ TEST_F(ConfigurationTest, AppliesDefaultsWithoutConstructingAircraft) {
    EXPECT_DOUBLE_EQ(aircraft.initial_mass_fraction, 0.5);
    EXPECT_EQ(aircraft.env_data_index, "time");
    EXPECT_TRUE(aircraft.env_csv_file.empty());
+   EXPECT_TRUE(aircraft.fms_test_bench_inputs.rta_clearance_file.empty());
+   EXPECT_TRUE(aircraft.fms_test_bench_inputs.flight_plan_file.empty());
+   EXPECT_TRUE(aircraft.fms_test_bench_inputs.forecast_weather_file.empty());
    EXPECT_TRUE(config.bada_data_path.empty());
    EXPECT_EQ(config.GetScenarioName(), "scenario");
 }
@@ -73,6 +76,10 @@ TEST_F(ConfigurationTest, ResolvesNestedInputsFromTheirOwnYamlFiles) {
     initial_mass_fraction: 0.7
     env_csv_file: ../weather.csv
     env_data_index: dtg
+    fms_test_bench:
+      rta_clearance_file: ../inputs/clearance.txt
+      flight_plan_file: inputs/../route.txt
+      forecast_weather_file: inputs/forecast.txt
 )";
    Write("scenarios/first.yml", "bada_data_path: ../bada\n" + text);
    Write("scenarios/second.yaml", scenario_yaml);
@@ -87,6 +94,10 @@ TEST_F(ConfigurationTest, ResolvesNestedInputsFromTheirOwnYamlFiles) {
    EXPECT_EQ(scenario.GetScenarioName(), "first");
    EXPECT_EQ(scenario.bada_data_path, directory / "bada");
    EXPECT_EQ(aircraft.env_csv_file, directory / "weather.csv");
+   const auto &inputs = aircraft.fms_test_bench_inputs;
+   EXPECT_EQ(inputs.rta_clearance_file, directory / "inputs/clearance.txt");
+   EXPECT_EQ(inputs.flight_plan_file, directory / "scenarios/route.txt");
+   EXPECT_EQ(inputs.forecast_weather_file, directory / "scenarios/inputs/forecast.txt");
    EXPECT_EQ(aircraft.initial_time_seconds, 60);
    EXPECT_DOUBLE_EQ(aircraft.initial_mass_fraction, 0.7);
    EXPECT_EQ(aircraft.env_data_index, "dtg");
@@ -102,12 +113,22 @@ TEST_F(ConfigurationTest, AcceptsAbsolutePathsAndBareRunFilename) {
 }
 
 TEST_F(ConfigurationTest, AcceptsMultipleAircraft) {
-   const auto text = scenario_yaml + "  - ac_type: OTHER\n    speed_management_type: thrust\n";
+   const auto absolute_route = directory / "inputs/second-route.txt";
+   const auto text = scenario_yaml + R"(    fms_test_bench:
+      flight_plan_file: first-route.txt
+  - ac_type: OTHER
+    speed_management_type: thrust
+    fms_test_bench:
+      flight_plan_file: ')" + absolute_route.generic_string() + "'\n";
    const auto config = LoadScenarioConfiguration(Write("multiple.yaml", text));
    ASSERT_EQ(config.aircraft.size(), 2);
    EXPECT_EQ(config.aircraft[0].ac_type, "JET");
    EXPECT_EQ(config.aircraft[1].ac_type, "OTHER");
    EXPECT_EQ(config.aircraft[1].speed_management_type, "thrust");
+   EXPECT_EQ(config.aircraft[0].fms_test_bench_inputs.flight_plan_file, directory / "first-route.txt");
+   EXPECT_EQ(config.aircraft[1].fms_test_bench_inputs.flight_plan_file, absolute_route);
+   EXPECT_TRUE(config.aircraft[1].fms_test_bench_inputs.rta_clearance_file.empty());
+   EXPECT_TRUE(config.aircraft[1].fms_test_bench_inputs.forecast_weather_file.empty());
 }
 
 TEST_F(ConfigurationTest, ParsesShippedExamplesWithoutConstructingModels) {
@@ -173,6 +194,15 @@ INSTANTIATE_TEST_SUITE_P(
             std::make_pair(scenario_yaml + "    initial_mass_fraction: 1.1\n", "initial_mass_fraction"),
             std::make_pair(scenario_yaml + "    initial_mass_fraction: .nan\n", "initial_mass_fraction"),
             std::make_pair(scenario_yaml + "    env_data_index: other\n", "env_data_index"),
+            std::make_pair(scenario_yaml + "    fms_test_bench: []\n", "aircraft[0].fms_test_bench: expected a mapping"),
+            std::make_pair(scenario_yaml + "    fms_test_bench: {unknown: path.txt}\n",
+                           "aircraft[0].fms_test_bench.unknown: unknown field"),
+            std::make_pair(scenario_yaml + "    fms_test_bench: {flight_plan_file: a, flight_plan_file: b}\n",
+                           "aircraft[0].fms_test_bench.flight_plan_file: duplicate field"),
+            std::make_pair(scenario_yaml + "    fms_test_bench: {rta_clearance_file: ''}\n",
+                           "aircraft[0].fms_test_bench.rta_clearance_file: must not be empty"),
+            std::make_pair(scenario_yaml + "    fms_test_bench: {forecast_weather_file: [forecast.txt]}\n",
+                           "aircraft[0].fms_test_bench.forecast_weather_file: expected a scalar value"),
             std::make_pair(scenario_yaml + "    guidance: {}\n", "aircraft[0].guidance: unknown field"),
             std::make_pair(scenario_yaml + "    speed_commands: {csv_file: speeds.csv}\n",
                            "aircraft[0].speed_commands: unknown field"),
