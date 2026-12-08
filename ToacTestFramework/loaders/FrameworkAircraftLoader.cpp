@@ -46,12 +46,12 @@ FrameworkAircraftLoader::FrameworkAircraftLoader(const AircraftConfiguration &co
      m_speed_management_type(configuration.speed_management_type),
      m_env_csv_file(configuration.env_csv_file.string()),
      m_env_csv_data_index(configuration.env_data_index),
-     m_fms_test_bench(std::move(bench)) {
-   if (!m_fms_test_bench) throw std::invalid_argument("An FMS test bench is required");
+     fms_test_bench_(std::move(bench)) {
+   if (!fms_test_bench_) throw std::invalid_argument("An FMS test bench is required");
 }
 
 std::shared_ptr<TestFrameworkAircraft> FrameworkAircraftLoader::BuildAircraft() {
-   const auto initial_conditions = m_fms_test_bench->GetInitialConditions();
+   const auto initial_conditions = fms_test_bench_->GetInitialConditions();
    if (!initial_conditions.position_estimator) {
       throw std::runtime_error("Supplied FMS test bench did not provide a position estimator for aircraft " +
                                std::to_string(m_aircraft_id));
@@ -68,7 +68,7 @@ std::shared_ptr<TestFrameworkAircraft> FrameworkAircraftLoader::BuildAircraft() 
          ->WithAircraftDynamics(dynamics)
          ->WithAircraftControl(control)
          ->WithTrueWeather(true_weather)
-         ->WithFmsTestBench(m_fms_test_bench)
+         ->WithFmsTestBench(fms_test_bench_)
          ->Build();
 }
 
@@ -90,13 +90,14 @@ std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> FrameworkAircraftLoader::
       const std::shared_ptr<WeatherTruthFromStaticData> &true_weather,
       const FmsTestBench::InitialConditions &initial_conditions) {
    const auto start_time = SimulationTime::Of(Units::SecondsTime(m_start_time));
-   true_weather->Update(start_time, m_fms_test_bench->GetDistanceToGo(), initial_conditions.altitude_msl);
-   const auto initial_tas =
-         true_weather->getAtmosphere()->CAS2TAS(initial_conditions.indicated_airspeed, initial_conditions.altitude_msl);
+   true_weather->Update(start_time, fms_test_bench_->GetDistanceToGo(), initial_conditions.altitude_msl);
+   const auto initial_tas = true_weather->MachToTAS(initial_conditions.mach_number, initial_conditions.altitude_msl);
+   const auto initial_position =
+         EarthModel::LocalPositionEnu::Of(Units::ZERO_LENGTH, Units::ZERO_LENGTH, initial_conditions.altitude_msl);
    std::shared_ptr<mitre::oss::simcore::TrueWeatherOperator> true_weather_operator =
          std::make_shared<mitre::oss::simcore::FullWindTrueWeatherOperator>(true_weather);
    auto dynamics = std::make_shared<mitre::oss::simcore::ThreeDOFDynamics>();
-   dynamics->Initialize(start_time, performance, initial_conditions.geodetic_position, initial_conditions.local_position,
+   dynamics->Initialize(start_time, performance, initial_conditions.geodetic_position, initial_position,
                         initial_conditions.altitude_msl, initial_tas, initial_conditions.ground_course_enu,
                         m_mass_fraction, initial_conditions.position_estimator, true_weather_operator);
    return dynamics;
@@ -138,8 +139,9 @@ mitre::oss::simcore::AircraftState FrameworkAircraftLoader::BuildInitialState(
       const mitre::oss::simcore::ThreeDOFDynamics &dynamics, const FmsTestBench::InitialConditions &initial_conditions) {
    const auto wind_components = dynamics.GetWindComponents();
    const auto dynamics_state = dynamics.GetDynamicsState();
+   const auto &equations_of_motion_state = dynamics.GetEquationsOfMotionState();
    return mitre::oss::simcore::AircraftState::Builder(m_aircraft_id, Units::SecondsTime(m_start_time))
-         .Position(initial_conditions.local_position.x, initial_conditions.local_position.y)
+         .Position(equations_of_motion_state.enu_x, equations_of_motion_state.enu_y)
          ->Latitude(initial_conditions.geodetic_position.latitude)
          ->Longitude(initial_conditions.geodetic_position.longitude)
          ->AltitudeMsl(initial_conditions.altitude_msl)
