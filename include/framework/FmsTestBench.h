@@ -28,7 +28,6 @@
 
 namespace mitre::oss::taft {
 
-// FIXME: double-check this class encapsulates all required fields & methods
 class FmsTestBench {
   public:
    struct InitialConditions {
