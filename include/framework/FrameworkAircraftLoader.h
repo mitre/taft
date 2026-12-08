@@ -41,7 +41,7 @@ class FrameworkAircraftLoader final {
    std::string m_speed_management_type{};
    std::string m_env_csv_file{};
    std::string m_env_csv_data_index{};
-   std::shared_ptr<FmsTestBench> m_fms_test_bench;
+   std::shared_ptr<FmsTestBench> fms_test_bench_;
 
    std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> BuildAircraftPerformance(
          const std::string &bada_aircraft_code);
