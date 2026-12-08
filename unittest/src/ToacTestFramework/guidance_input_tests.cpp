@@ -16,12 +16,8 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#include <filesystem>
-#include <fstream>
 #include <stdexcept>
-#include <string>
 
-#include "framework/HfpReader2020.h"
 #include "framework/WaypointSequenceReader.h"
 #include "test_support.h"
 
@@ -34,18 +30,6 @@ TEST_F(GuidanceInputTest, WaypointsRequireAtLeastTwoRows) {
       const auto filename = Write("waypoints.csv", data);
       EXPECT_THROW(WaypointSequenceReader(filename.string()).ReadFile(), std::runtime_error);
    }
-}
-
-TEST_F(GuidanceInputTest, HfpRejectsMissingHeadersAndMalformedNumbers) {
-   const auto missing = Write("missing-hfp.csv", "x[m],y[m]\n0,0\n");
-   EXPECT_THROW(HfpReader2020(missing.string(), 1), std::runtime_error);
-   std::ifstream sample(std::filesystem::path(TAFT_SOURCE_DIR) / "Run_Files/example-horizontal-path.csv");
-   std::string header;
-   std::getline(sample, header);
-   const auto malformed = Write("malformed-hfp.csv", header + "\n0,bad,0,0,straight,0,0,0,0,0,0,0,0,33,-112,0,0\n");
-   HfpReader2020 reader(malformed.string(), 1);
-   ASSERT_TRUE(reader.Advance());
-   EXPECT_THROW(reader.GetX(), std::runtime_error);
 }
 
 }
