@@ -72,6 +72,8 @@ Units::KelvinTemperature WeatherTruthFromStaticData::Initialize(const std::strin
                                                                 DataIndexParameter primary_index) {
    m_data_index = primary_index;
    LoadEnvFile(env_csv_file);
+   // use the selected CSV temperature for conversions
+   m_temperature_available = true;
    Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::Infinity(), altitude);
 
    const ATMOSPHERE_IMPL basic_atm;
