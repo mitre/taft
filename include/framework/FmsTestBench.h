@@ -32,9 +32,8 @@ class FmsTestBench {
   public:
    struct InitialConditions {
       mitre::oss::simcore::EarthModel::GeodeticPosition geodetic_position;
-      mitre::oss::simcore::EarthModel::LocalPositionEnu local_position;
       Units::Length altitude_msl;
-      Units::Speed indicated_airspeed;
+      double mach_number{0.0};
       Units::Angle ground_course_enu;
       std::shared_ptr<mitre::oss::simcore::EllipsoidalPositionEstimator> position_estimator;
    };
