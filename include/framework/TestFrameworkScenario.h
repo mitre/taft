@@ -16,32 +16,36 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
-
-#include <log4cplus/logger.h>
+#ifndef TAFT_INCLUDE_FRAMEWORK_TESTFRAMEWORKSCENARIO_H_
+#define TAFT_INCLUDE_FRAMEWORK_TESTFRAMEWORKSCENARIO_H_
 
 #include <functional>
 #include <memory>
 #include <vector>
 
-#include "framework/Configuration.h"
-#include "framework/FmsTestBench.h"
-#include "framework/TestFrameworkAircraft.h"
+#include <log4cplus/logger.h>
 #include "public/Scenario.h"
 #include "public/SimulationTime.h"
 
+#include "framework/Configuration.h"
+#include "framework/FmsTestBench.h"
+#include "framework/TestFrameworkAircraft.h"
+
 namespace mitre::oss::taft {
 class TestFrameworkScenario final : public mitre::oss::simcore::Scenario {
-  public:
-   using FmsTestBenchFactory = std::function<std::shared_ptr<FmsTestBench>(const AircraftConfiguration &, int)>;
+ public:
+  using FmsTestBenchFactory = std::function<std::shared_ptr<FmsTestBench>(
+      const AircraftConfiguration&, int)>;
 
-   explicit TestFrameworkScenario(const ScenarioConfiguration &configuration,
-                                  const FmsTestBenchFactory &bench_factory = {});
-   void SimulateAllIterations() override;
+  explicit TestFrameworkScenario(const ScenarioConfiguration& configuration,
+                                 const FmsTestBenchFactory& bench_factory = {});
+  void SimulateAllIterations() override;
 
-  private:
-   static log4cplus::Logger m_logger;
-   bool AdvanceAllAircraft(mitre::oss::simcore::SimulationTime &time);
-   std::vector<std::shared_ptr<TestFrameworkAircraft>> m_aircraft_in_scenario;
+ private:
+  static log4cplus::Logger logger_;
+  bool AdvanceAllAircraft(mitre::oss::simcore::SimulationTime& time);
+  std::vector<std::shared_ptr<TestFrameworkAircraft>> aircraft_in_scenario_;
 };
-}
+}  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_TESTFRAMEWORKSCENARIO_H_

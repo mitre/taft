@@ -16,25 +16,36 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
+#ifndef TAFT_INCLUDE_FRAMEWORK_NULLFMSTESTBENCH_H_
+#define TAFT_INCLUDE_FRAMEWORK_NULLFMSTESTBENCH_H_
 
 #include <stdexcept>
+
+#include "public/AircraftState.h"
+#include "public/Guidance.h"
+#include "public/SimulationTime.h"
+#include <scalar/Length.h>
 
 #include "framework/FmsTestBench.h"
 
 namespace mitre::oss::taft {
 
 class NullFmsTestBench final : public FmsTestBench {
-  public:
-   InitialConditions GetInitialConditions() const override { throw std::runtime_error("No FMS test bench configured."); }
+ public:
+  InitialConditions GetInitialConditions() const override {
+    throw std::runtime_error("No FMS test bench configured.");
+  }
 
-   mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::SimulationTime &,
-                                      const mitre::oss::simcore::AircraftState &) override {
-      throw std::runtime_error("No FMS test bench configured.");
-   }
+  mitre::oss::simcore::Guidance Update(
+      const mitre::oss::simcore::SimulationTime&,
+      const mitre::oss::simcore::AircraftState&) override {
+    throw std::runtime_error("No FMS test bench configured.");
+  }
 
-   Units::Length GetDistanceToGo() const override { return Units::infinity(); }
-   bool IsFinished() const override { return false; }
+  Units::Length GetDistanceToGo() const override { return Units::infinity(); }
+  bool IsFinished() const override { return false; }
 };
 
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_NULLFMSTESTBENCH_H_

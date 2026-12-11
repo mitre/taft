@@ -16,7 +16,8 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
+#ifndef TAFT_INCLUDE_FRAMEWORK_CONFIGURATION_H_
+#define TAFT_INCLUDE_FRAMEWORK_CONFIGURATION_H_
 
 #include <filesystem>
 #include <string>
@@ -24,34 +25,38 @@
 
 namespace mitre::oss::taft {
 struct RunConfiguration {
-   std::vector<std::filesystem::path> scenario_files;
+  std::vector<std::filesystem::path> scenario_files;
 };
 
 struct FmsTestBenchInputs {
-   std::filesystem::path rta_clearance_file;
-   std::filesystem::path flight_plan_file;
-   std::filesystem::path forecast_weather_file;
+  std::filesystem::path rta_clearance_file;
+  std::filesystem::path flight_plan_file;
+  std::filesystem::path forecast_weather_file;
 };
 
 struct AircraftConfiguration {
-   std::string ac_type;
-   std::string speed_management_type;
-   int initial_time_seconds{0};
-   double initial_mass_fraction{0.5};
-   std::filesystem::path env_csv_file;
-   std::string env_data_index{"time"};
-   FmsTestBenchInputs fms_test_bench_inputs;
+  std::string ac_type;
+  std::string speed_management_type;
+  int initial_time_seconds{0};
+  double initial_mass_fraction{0.5};
+  std::filesystem::path env_csv_file;
+  std::string env_data_index{"time"};
+  FmsTestBenchInputs fms_test_bench_inputs;
 };
 
 struct ScenarioConfiguration {
-   std::filesystem::path source_file;
-   std::filesystem::path bada_data_path;
-   std::vector<AircraftConfiguration> aircraft;
+  std::filesystem::path source_file;
+  std::filesystem::path bada_data_path;
+  std::vector<AircraftConfiguration> aircraft;
 
-   std::string GetScenarioName() const { return source_file.stem().string(); }
+  std::string GetScenarioName() const { return source_file.stem().string(); }
 };
 
-std::vector<ScenarioConfiguration> LoadRunScenarios(const std::filesystem::path &filename);
-RunConfiguration LoadRunConfiguration(const std::filesystem::path &filename);
-ScenarioConfiguration LoadScenarioConfiguration(const std::filesystem::path &filename);
-}
+std::vector<ScenarioConfiguration> LoadRunScenarios(
+    const std::filesystem::path& filename);
+RunConfiguration LoadRunConfiguration(const std::filesystem::path& filename);
+ScenarioConfiguration LoadScenarioConfiguration(
+    const std::filesystem::path& filename);
+}  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_CONFIGURATION_H_

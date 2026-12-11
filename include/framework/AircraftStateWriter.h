@@ -16,41 +16,49 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
+#ifndef TAFT_INCLUDE_FRAMEWORK_AIRCRAFTSTATEWRITER_H_
+#define TAFT_INCLUDE_FRAMEWORK_AIRCRAFTSTATEWRITER_H_
 
 #include <string>
 #include <vector>
 
 #include "public/AircraftState.h"
 #include "public/OutputHandler.h"
+#include <scalar/Angle.h>
+#include <scalar/Length.h>
+#include <scalar/Speed.h>
+#include <scalar/Time.h>
 
 namespace mitre::oss::taft {
 class AircraftStateWriter final : public mitre::oss::simcore::OutputHandler {
-  public:
-   explicit AircraftStateWriter(bool include_aircraft_id = false)
-      : mitre::oss::simcore::OutputHandler("", "_AcStates.csv"), m_include_aircraft_id(include_aircraft_id) {}
-   void Finish() override;
-   void Gather(std::vector<mitre::oss::simcore::AircraftState> aircraft_states);
+ public:
+  explicit AircraftStateWriter(bool include_aircraft_id = false)
+      : mitre::oss::simcore::OutputHandler("", "_AcStates.csv"),
+        include_aircraft_id_(include_aircraft_id) {}
+  void Finish() override;
+  void Gather(std::vector<mitre::oss::simcore::AircraftState> aircraft_states);
 
-  private:
-   static std::vector<std::string> COLUMN_NAMES;
-   struct DataToWrite {
-      DataToWrite() = default;
-      ~DataToWrite() = default;
+ private:
+  static std::vector<std::string> column_names_;
+  struct DataToWrite {
+    DataToWrite() = default;
+    ~DataToWrite() = default;
 
-      int aircraft_id{0};
-      Units::Time simulation_time{Units::NegInfinity()};
-      Units::Speed dynamics_ias{Units::NegInfinity()};
-      Units::Speed dynamics_tas{Units::NegInfinity()};
-      Units::Speed dynamics_altitude_rate{Units::NegInfinity()};
-      Units::Length euclidean_x{Units::NegInfinity()};
-      Units::Length euclidean_y{Units::NegInfinity()};
-      Units::Length altitude_msl{Units::NegInfinity()};
-      Units::Speed dynamics_ground_speed{Units::NegInfinity()};
-      Units::DegreesAngle latitude{0}, longitude{0};
-   };
+    int aircraft_id{0};
+    Units::Time simulation_time{Units::NegInfinity()};
+    Units::Speed dynamics_ias{Units::NegInfinity()};
+    Units::Speed dynamics_tas{Units::NegInfinity()};
+    Units::Speed dynamics_altitude_rate{Units::NegInfinity()};
+    Units::Length euclidean_x{Units::NegInfinity()};
+    Units::Length euclidean_y{Units::NegInfinity()};
+    Units::Length altitude_msl{Units::NegInfinity()};
+    Units::Speed dynamics_ground_speed{Units::NegInfinity()};
+    Units::DegreesAngle latitude{0}, longitude{0};
+  };
 
-   bool m_include_aircraft_id;
-   std::vector<DataToWrite> m_data_to_write;
+  bool include_aircraft_id_;
+  std::vector<DataToWrite> data_to_write_;
 };
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_AIRCRAFTSTATEWRITER_H_

@@ -16,46 +16,48 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
+#include <cstdlib>
+#include <exception>
+#include <iostream>
+#include <string>
+
 #include <log4cplus/initializer.h>
 #include <log4cplus/logger.h>
 #include <log4cplus/loggingmacros.h>
-
-#include <cstdlib>
-#include <exception>
-#include <string>
-#include <iostream>
+#include "public/Log4cplusSetup.h"
 
 #include "framework/Configuration.h"
 #include "framework/TestFrameworkScenario.h"
-#include "public/Log4cplusSetup.h"
 
 #ifndef TAFT_VERSION
 #define TAFT_VERSION "unknown"
 #endif
 
-int main(int argc, char *argv[]) {
-   log4cplus::Initializer initializer;
-   mitre::oss::simcore::LoadLoggerProperties();
-   const auto logger = log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
-   LOG4CPLUS_INFO(logger, "running " << TAFT_VERSION);
-   if (argc != 2) {
-      LOG4CPLUS_FATAL(logger, "Provide exactly one argument: --version or a run YAML file.");
-      return EXIT_FAILURE;
-   }
-   if (std::string(argv[1]) == "--version") {
-      std::cout << "TAFT version " << TAFT_VERSION << std::endl;
-      return EXIT_SUCCESS;
-   }
-   try {
-      const auto configurations = mitre::oss::taft::LoadRunScenarios(argv[1]);
-      for (const auto &configuration : configurations) {
-         LOG4CPLUS_INFO(logger, "Processing Scenario File: " << configuration.source_file.string());
-         mitre::oss::taft::TestFrameworkScenario scenario(configuration);
-         scenario.SimulateAllIterations();
-      }
-   } catch (const std::exception &error) {
-      LOG4CPLUS_FATAL(logger, error.what());
-      return EXIT_FAILURE;
-   }
-   return EXIT_SUCCESS;
+int main(int argc, char* argv[]) {
+  log4cplus::Initializer initializer;
+  mitre::oss::simcore::LoadLoggerProperties();
+  const auto logger = log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
+  LOG4CPLUS_INFO(logger, "running " << TAFT_VERSION);
+  if (argc != 2) {
+    LOG4CPLUS_FATAL(
+        logger, "Provide exactly one argument: --version or a run YAML file.");
+    return EXIT_FAILURE;
+  }
+  if (std::string(argv[1]) == "--version") {
+    std::cout << "TAFT version " << TAFT_VERSION << std::endl;
+    return EXIT_SUCCESS;
+  }
+  try {
+    const auto configurations = mitre::oss::taft::LoadRunScenarios(argv[1]);
+    for (const auto& configuration : configurations) {
+      LOG4CPLUS_INFO(logger, "Processing Scenario File: "
+                                 << configuration.source_file.string());
+      mitre::oss::taft::TestFrameworkScenario scenario(configuration);
+      scenario.SimulateAllIterations();
+    }
+  } catch (const std::exception& error) {
+    LOG4CPLUS_FATAL(logger, error.what());
+    return EXIT_FAILURE;
+  }
+  return EXIT_SUCCESS;
 }

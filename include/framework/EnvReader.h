@@ -25,26 +25,33 @@
  *      Author: klewis
  */
 
-#pragma once
+#ifndef TAFT_INCLUDE_FRAMEWORK_ENVREADER_H_
+#define TAFT_INCLUDE_FRAMEWORK_ENVREADER_H_
 
+#include <cstddef>
+#include <iosfwd>
+#include <memory>
 #include <string>
 
 #include "public/DataReader.h"
+#include <scalar/Time.h>
 
 namespace mitre::oss::taft {
 
 class EnvReader final : public mitre::oss::simcore::DataReader {
-  public:
-   static const size_t EXPECTED_ENV_COLUMN_COUNT;
-   EnvReader(const std::string &file_name, int header_lines);
-   EnvReader(std::shared_ptr<std::istream> input_stream, int header_lines);
-   EnvReader();
-   virtual ~EnvReader();
-   virtual bool Advance();
-   const Units::SecondsTime GetTime() const;
+ public:
+  static const std::size_t EXPECTED_ENV_COLUMN_COUNT;
+  EnvReader(const std::string& file_name, int header_lines);
+  EnvReader(std::shared_ptr<std::istream> input_stream, int header_lines);
+  EnvReader();
+  ~EnvReader() override;
+  bool Advance() override;
+  const Units::SecondsTime GetTime() const;
 
-  private:
-   Units::SecondsTime m_time;  // column 1
+ private:
+  Units::SecondsTime time_;  // column 1
 };
 
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_ENVREADER_H_

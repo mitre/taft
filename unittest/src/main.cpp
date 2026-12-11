@@ -16,18 +16,18 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
+#include "gtest/gtest.h"
 #include <log4cplus/initializer.h>
 #include <log4cplus/logger.h>
 #include <log4cplus/loggingmacros.h>
-
-#include "gtest/gtest.h"
 #include "public/Log4cplusSetup.h"
 
-GTEST_API_ int main(int argc, char **argv) {
-   log4cplus::Initializer initializer;
-   mitre::oss::simcore::LoadLoggerProperties();
-   log4cplus::Logger logger = log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
-   LOG4CPLUS_INFO(logger, "Running main()");
-   testing::InitGoogleTest(&argc, argv);
-   return RUN_ALL_TESTS();
+GTEST_API_ int main(int argc, char** argv) {
+  log4cplus::Initializer initializer;
+  mitre::oss::simcore::LoadLoggerProperties();
+  log4cplus::Logger logger =
+      log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
+  LOG4CPLUS_INFO(logger, "Running main()");
+  testing::InitGoogleTest(&argc, argv);
+  return RUN_ALL_TESTS();
 }
