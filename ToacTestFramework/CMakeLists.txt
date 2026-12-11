@@ -5,9 +5,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
 
 set(DATA_LOADER_FILES
    loaders/ConfigurationLoader.cpp
-   loaders/ApplicationLoader.cpp
-   loaders/SpeedCommandsLoader.cpp
-   loaders/GuidanceDataLoader.cpp
    loaders/FrameworkAircraftLoader.cpp
 )
 
@@ -17,14 +14,11 @@ set(DATA_WRITER_FILES
 set(DATA_READER_FILES
         EnvReader.cpp
         RefReader.cpp
-        HfpReaderPre2020.cpp
-        HfpReader2020.cpp
         WaypointSequenceReader.cpp
 )
 
 set(SOURCE_FILES
         SpeedCommandsFromStaticData.cpp
-        PreloadedAdsbReceiver.cpp
         TestFrameworkAircraft.cpp
         TestFrameworkScenario.cpp
         GuidanceFromStaticData.cpp

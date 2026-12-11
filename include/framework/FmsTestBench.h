@@ -19,18 +19,33 @@
 #pragma once
 
 #include <memory>
-#include <optional>
 
-#include "framework/Configuration.h"
-#include "public/FlightDeckApplication.h"
+#include "public/AircraftState.h"
+#include "public/EarthModel.h"
+#include "public/EllipsoidalPositionEstimator.h"
+#include "public/Guidance.h"
+#include "public/SimulationTime.h"
 
 namespace mitre::oss::taft {
-class ApplicationLoader final {
-  public:
-   explicit ApplicationLoader(const std::optional<SpeedCommandsConfiguration> &configuration);
-   std::shared_ptr<mitre::oss::simcore::FlightDeckApplication> CreateApplication() const;
 
-  private:
-   std::optional<SpeedCommandsConfiguration> m_speed_commands;
+class FmsTestBench {
+  public:
+   struct InitialConditions {
+      mitre::oss::simcore::EarthModel::GeodeticPosition geodetic_position;
+      Units::Length altitude_msl;
+      double mach_number{0.0};
+      Units::Angle ground_course_enu;
+      std::shared_ptr<mitre::oss::simcore::EllipsoidalPositionEstimator> position_estimator;
+   };
+
+   virtual ~FmsTestBench() = default;
+
+   virtual InitialConditions GetInitialConditions() const = 0;
+   virtual mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::SimulationTime &time,
+                                               const mitre::oss::simcore::AircraftState &state) = 0;
+
+   virtual Units::Length GetDistanceToGo() const = 0;
+   virtual bool IsFinished() const = 0;
 };
-}
+
+}  // namespace mitre::oss::taft

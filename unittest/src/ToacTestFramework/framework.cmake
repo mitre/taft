@@ -8,7 +8,6 @@ set(TAFT_TEST_SOURCE
    ${UNITTEST_DIR}/src/ToacTestFramework/guidance_input_tests.cpp
    ${UNITTEST_DIR}/src/ToacTestFramework/static_guidance_tests.cpp
    ${UNITTEST_DIR}/src/ToacTestFramework/weather_truth_tests.cpp
-   ${UNITTEST_DIR}/src/ToacTestFramework/adsb_replay_tests.cpp
    ${UNITTEST_DIR}/src/ToacTestFramework/speed_commands_tests.cpp
    ${UNITTEST_DIR}/src/ToacTestFramework/aircraft_state_writer_tests.cpp
 )

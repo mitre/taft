@@ -37,6 +37,11 @@ TEST_F(WeatherTruthTest, SelectsSampleBySimulationTime) {
    Units::KelvinTemperature actual_temp = test_weather.GetTemperature();
    const Units::KelvinTemperature expected_temp(226);
    EXPECT_NEAR(actual_temp.value(), expected_temp.value(), 1e-10);
+   constexpr double mach_number = 0.75;
+   const Units::MetersPerSecondSpeed expected_tas =
+         mach_number * test_weather.getAtmosphere()->SpeedOfSound(expected_temp);
+   const Units::MetersPerSecondSpeed actual_tas = test_weather.MachToTAS(mach_number, Units::zero());
+   EXPECT_NEAR(actual_tas.value(), expected_tas.value(), 1e-10);
 }
 
 TEST_F(WeatherTruthTest, SelectsSampleByDistanceToGo) {
