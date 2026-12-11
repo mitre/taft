@@ -16,34 +16,37 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
-
-#include <scalar/Angle.h>
-#include <scalar/Length.h>
+#ifndef TAFT_INCLUDE_FRAMEWORK_WAYPOINTSEQUENCEREADER_H_
+#define TAFT_INCLUDE_FRAMEWORK_WAYPOINTSEQUENCEREADER_H_
 
 #include <string>
 #include <vector>
 
+#include <scalar/Angle.h>
+#include <scalar/Length.h>
 #include "utility/CustomUnits.h"
 
 namespace mitre::oss::taft {
 class WaypointSequenceReader final {
-  public:
-   struct WaypointSequenceRow {
-      WaypointSequenceRow()
-         : latitude(Units::ZERO_ANGLE),
-           longitude(Units::ZERO_ANGLE),
-           bank_angle(Units::ZERO_ANGLE),
-           turn_radius(Units::ZERO_LENGTH) {};
-      Units::Angle latitude;
-      Units::Angle longitude;
-      Units::Angle bank_angle;
-      Units::Length turn_radius;
-   };
-   explicit WaypointSequenceReader(const std::string &file_name) : m_filename(file_name) {}
-   std::vector<WaypointSequenceRow> ReadFile();
+ public:
+  struct WaypointSequenceRow {
+    WaypointSequenceRow()
+        : latitude(Units::ZERO_ANGLE),
+          longitude(Units::ZERO_ANGLE),
+          bank_angle(Units::ZERO_ANGLE),
+          turn_radius(Units::ZERO_LENGTH) {}
+    Units::Angle latitude;
+    Units::Angle longitude;
+    Units::Angle bank_angle;
+    Units::Length turn_radius;
+  };
+  explicit WaypointSequenceReader(const std::string& file_name)
+      : filename_(file_name) {}
+  std::vector<WaypointSequenceRow> ReadFile();
 
-  private:
-   std::string m_filename;
+ private:
+  std::string filename_;
 };
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_WAYPOINTSEQUENCEREADER_H_

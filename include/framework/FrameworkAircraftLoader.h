@@ -16,46 +16,58 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
+#ifndef TAFT_INCLUDE_FRAMEWORK_FRAMEWORKAIRCRAFTLOADER_H_
+#define TAFT_INCLUDE_FRAMEWORK_FRAMEWORKAIRCRAFTLOADER_H_
 
 #include <memory>
 #include <string>
 
+#include "public/AircraftControl.h"
+#include "public/AircraftState.h"
+#include "public/FixedMassAircraftPerformance.h"
+#include "public/ThreeDOFDynamics.h"
+#include <scalar/Length.h>
+
 #include "framework/Configuration.h"
 #include "framework/FmsTestBench.h"
 #include "framework/TestFrameworkAircraft.h"
-#include "public/FixedMassAircraftPerformance.h"
+#include "framework/WeatherTruthFromStaticData.h"
 
 namespace mitre::oss::taft {
 class FrameworkAircraftLoader final {
-  public:
-   FrameworkAircraftLoader(const AircraftConfiguration &configuration, int aircraft_id,
-                           std::shared_ptr<FmsTestBench> bench);
-   std::shared_ptr<TestFrameworkAircraft> BuildAircraft();
+ public:
+  FrameworkAircraftLoader(const AircraftConfiguration& configuration,
+                          int aircraft_id, std::shared_ptr<FmsTestBench> bench);
+  std::shared_ptr<TestFrameworkAircraft> BuildAircraft();
 
-  private:
-   int m_aircraft_id;
-   int m_start_time{0};
-   double m_mass_fraction{0};
-   std::string m_ac_type{};
-   std::string m_speed_management_type{};
-   std::string m_env_csv_file{};
-   std::string m_env_csv_data_index{};
-   std::shared_ptr<FmsTestBench> fms_test_bench_;
+ private:
+  int aircraft_id_;
+  int start_time_{0};
+  double mass_fraction_{0};
+  std::string ac_type_{};
+  std::string speed_management_type_{};
+  std::string env_csv_file_{};
+  std::string env_csv_data_index_{};
+  std::shared_ptr<FmsTestBench> fms_test_bench_;
 
-   std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> BuildAircraftPerformance(
-         const std::string &bada_aircraft_code);
-   std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> BuildAircraftDynamics(
-         const std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> &performance,
-         const std::shared_ptr<WeatherTruthFromStaticData> &true_weather,
-         const FmsTestBench::InitialConditions &initial_conditions);
-   std::shared_ptr<mitre::oss::simcore::AircraftControl> BuildAircraftControl(
-         std::string control_method,
-         std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> &bada_calculator);
-   std::shared_ptr<WeatherTruthFromStaticData> BuildTrueWeather(const std::string &env_csv_file,
-                                                                       const std::string &env_csv_data_index,
-                                                                       Units::Length initial_altitude);
-   mitre::oss::simcore::AircraftState BuildInitialState(
-         const mitre::oss::simcore::ThreeDOFDynamics &dynamics, const FmsTestBench::InitialConditions &initial_conditions);
+  std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>
+  BuildAircraftPerformance(const std::string& bada_aircraft_code);
+  std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> BuildAircraftDynamics(
+      const std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>&
+          performance,
+      const std::shared_ptr<WeatherTruthFromStaticData>& true_weather,
+      const FmsTestBench::InitialConditions& initial_conditions);
+  std::shared_ptr<mitre::oss::simcore::AircraftControl> BuildAircraftControl(
+      std::string control_method,
+      std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>&
+          bada_calculator);
+  std::shared_ptr<WeatherTruthFromStaticData> BuildTrueWeather(
+      const std::string& env_csv_file, const std::string& env_csv_data_index,
+      Units::Length initial_altitude);
+  mitre::oss::simcore::AircraftState BuildInitialState(
+      const mitre::oss::simcore::ThreeDOFDynamics& dynamics,
+      const FmsTestBench::InitialConditions& initial_conditions);
 };
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_FRAMEWORKAIRCRAFTLOADER_H_

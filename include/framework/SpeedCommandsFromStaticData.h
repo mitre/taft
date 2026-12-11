@@ -16,44 +16,54 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
-
-#include <scalar/Speed.h>
-#include <scalar/Time.h>
+#ifndef TAFT_INCLUDE_FRAMEWORK_SPEEDCOMMANDSFROMSTATICDATA_H_
+#define TAFT_INCLUDE_FRAMEWORK_SPEEDCOMMANDSFROMSTATICDATA_H_
 
 #include <vector>
 
+#include "public/AircraftState.h"
+#include "public/DynamicsState.h"
 #include "public/FlightDeckApplication.h"
 #include "public/Guidance.h"
+#include "public/SimulationTime.h"
+#include <scalar/Speed.h>
+#include <scalar/Time.h>
 
 namespace mitre::oss::taft {
 
-class SpeedCommandsFromStaticData final : public mitre::oss::simcore::FlightDeckApplication {
-  public:
-   struct SpeedRecord {
-      SpeedRecord() : simtime(Units::infinity()), speed_command(Units::infinity()) {}
-      Units::SecondsTime simtime;
-      Units::MetersPerSecondSpeed speed_command;
-   };
-   SpeedCommandsFromStaticData();
-   SpeedCommandsFromStaticData(const std::vector<SpeedCommandsFromStaticData::SpeedRecord> &speed_data,
-                               Units::Time pilot_delay_duration);
-   ~SpeedCommandsFromStaticData() = default;
+class SpeedCommandsFromStaticData final
+    : public mitre::oss::simcore::FlightDeckApplication {
+ public:
+  struct SpeedRecord {
+    SpeedRecord()
+        : simtime(Units::infinity()), speed_command(Units::infinity()) {}
+    Units::SecondsTime simtime;
+    Units::MetersPerSecondSpeed speed_command;
+  };
+  SpeedCommandsFromStaticData();
+  SpeedCommandsFromStaticData(
+      const std::vector<SpeedCommandsFromStaticData::SpeedRecord>& speed_data,
+      Units::Time pilot_delay_duration);
+  ~SpeedCommandsFromStaticData() = default;
 
-   void Initialize(mitre::oss::simcore::FlightDeckApplicationInitializer &initializer_visitor) override;
+  void Initialize(mitre::oss::simcore::FlightDeckApplicationInitializer&
+                      initializer_visitor) override;
 
-   mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::SimulationTime &simtime,
-                                        const mitre::oss::simcore::Guidance &current_guidance,
-                                        const mitre::oss::simcore::DynamicsState &dynamics_state,
-                                        const mitre::oss::simcore::AircraftState &own_state) override;
+  mitre::oss::simcore::Guidance Update(
+      const mitre::oss::simcore::SimulationTime& simtime,
+      const mitre::oss::simcore::Guidance& current_guidance,
+      const mitre::oss::simcore::DynamicsState& dynamics_state,
+      const mitre::oss::simcore::AircraftState& own_state) override;
 
-   bool IsActive() const override;
+  bool IsActive() const override;
 
-  private:
-   mitre::oss::simcore::Guidance Update(Units::Time time);
+ private:
+  mitre::oss::simcore::Guidance Update(Units::Time time);
 
-   std::vector<SpeedRecord> m_speed_data;
-   Units::SecondsTime m_pilot_delay_seconds;
+  std::vector<SpeedRecord> speed_data_;
+  Units::SecondsTime pilot_delay_seconds_;
 };
 
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_SPEEDCOMMANDSFROMSTATICDATA_H_

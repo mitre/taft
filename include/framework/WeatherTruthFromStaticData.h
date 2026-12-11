@@ -16,19 +16,26 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
-
-#include <scalar/Speed.h>
+#ifndef TAFT_INCLUDE_FRAMEWORK_WEATHERTRUTHFROMSTATICDATA_H_
+#define TAFT_INCLUDE_FRAMEWORK_WEATHERTRUTHFROMSTATICDATA_H_
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
-#include "framework/WindInterpolator.h"
 #include "public/NullAtmosphere.h"
 #include "public/SimulationTime.h"
 #include "public/WeatherTruth.h"
+#include <scalar/Angle.h>
+#include <scalar/Length.h>
+#include <scalar/Speed.h>
+#include <scalar/Temperature.h>
+#include <scalar/Time.h>
+
+#include "framework/WindInterpolator.h"
 
 #ifdef MITRE_BADA3_LIBRARY
 #include "bada/BadaAtmosphere37.h"
@@ -40,59 +47,66 @@
 
 namespace mitre::oss::taft {
 class WeatherTruthFromStaticData : public mitre::oss::simcore::WeatherTruth {
-  public:
-   enum DataIndexParameter {
-      SIMULATION_TIME,
-      DISTANCE_TO_GO
+ public:
+  enum DataIndexParameter { SIMULATION_TIME, DISTANCE_TO_GO };
+  static DataIndexParameter DataIndexFromString(std::string data_index) {
+    std::transform(data_index.cbegin(), data_index.cend(), data_index.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    if (data_index == "time") return DataIndexParameter::SIMULATION_TIME;
+    if (data_index == "dtg") return DataIndexParameter::DISTANCE_TO_GO;
+    const std::string message = "Invalid DataIndexParameter string: '" +
+                                data_index + "'. Must be 'dtg' or 'time'.";
+    throw std::runtime_error(message);
+  }
 
-   };
-   static DataIndexParameter DataIndexFromString(std::string s) {
-      std::transform(s.cbegin(), s.cend(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-      if (s == "time") return DataIndexParameter::SIMULATION_TIME;
-      if (s == "dtg") return DataIndexParameter::DISTANCE_TO_GO;
-      std::string msg = "Invalid DataIndexParameter string: '" + s + "'. Must be 'dtg' or 'time'.";
-      throw std::runtime_error(msg);
-   };
+  static WeatherTruthFromStaticData CreateZeroTruthWind();
+  WeatherTruthFromStaticData();
 
-   static WeatherTruthFromStaticData CreateZeroTruthWind();
-   WeatherTruthFromStaticData();
+  Units::KelvinTemperature Initialize(const std::string& env_csv_file,
+                                      const Units::Length& altitude,
+                                      DataIndexParameter primary_index);
 
-   Units::KelvinTemperature Initialize(const std::string &env_csv_file, const Units::Length &altitude,
-                                       DataIndexParameter primary_index);
+  void Update(const mitre::oss::simcore::SimulationTime& simulation_time,
+              const Units::Length& current_distance_to_go,
+              const Units::Length& altitude_msl);
 
-   void Update(const mitre::oss::simcore::SimulationTime &simulation_time, const Units::Length &current_distance_to_go,
-               const Units::Length &altitude_msl);
+  void LoadConditionsAt(const Units::Angle latitude,
+                        const Units::Angle longitude,
+                        const Units::Length altitude) override;
 
-   void LoadConditionsAt(const Units::Angle latitude, const Units::Angle longitude,
-                         const Units::Length altitude) override;
-
-  private:
-   void InitializeWithZeros();
-   void LoadEnvFile(const std::string &env_csv_file);
-   std::map<Units::Time, WindInterpolator::WeatherDataPoint> m_weather_data_points_by_time;
-   std::map<Units::Length, WindInterpolator::WeatherDataPoint> m_weather_data_points_by_dtg;
-   WindInterpolator::WeatherDataPoint m_weather_data_point;
-   std::shared_ptr<WindInterpolator> m_wind_interpolator;
-   DataIndexParameter m_data_index;
+ private:
+  void InitializeWithZeros();
+  void LoadEnvFile(const std::string& env_csv_file);
+  std::map<Units::Time, WindInterpolator::WeatherDataPoint>
+      weather_data_points_by_time_;
+  std::map<Units::Length, WindInterpolator::WeatherDataPoint>
+      weather_data_points_by_dtg_;
+  WindInterpolator::WeatherDataPoint weather_data_point_;
+  std::shared_ptr<WindInterpolator> wind_interpolator_;
+  DataIndexParameter data_index_;
 };
 
 inline void WeatherTruthFromStaticData::InitializeWithZeros() {
-   m_data_index = DataIndexParameter::SIMULATION_TIME;
-   const auto zero_offset_atmosphere = ATMOSPHERE_IMPL(Units::zero());
-   WindInterpolator::WeatherDataPoint data_point;
-   data_point.temperature =
-         Units::AbsKelvinTemperature(zero_offset_atmosphere.GetTemperature(Units::ZERO_LENGTH).value());
-   m_weather_data_points_by_dtg[Units::ZERO_LENGTH] = data_point;
-   m_weather_data_points_by_time[Units::ZERO_TIME] = data_point;
-   m_weather_data_points_by_dtg[Units::Infinity()] = data_point;
-   m_weather_data_points_by_time[Units::Infinity()] = data_point;
+  data_index_ = DataIndexParameter::SIMULATION_TIME;
+  const auto zero_offset_atmosphere = ATMOSPHERE_IMPL(Units::zero());
+  WindInterpolator::WeatherDataPoint data_point;
+  data_point.temperature = Units::AbsKelvinTemperature(
+      zero_offset_atmosphere.GetTemperature(Units::ZERO_LENGTH).value());
+  weather_data_points_by_dtg_[Units::ZERO_LENGTH] = data_point;
+  weather_data_points_by_time_[Units::ZERO_TIME] = data_point;
+  weather_data_points_by_dtg_[Units::Infinity()] = data_point;
+  weather_data_points_by_time_[Units::Infinity()] = data_point;
 
-   Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::Infinity(), Units::ZERO_LENGTH);
+  Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME),
+         Units::Infinity(), Units::ZERO_LENGTH);
 }
 
-inline WeatherTruthFromStaticData WeatherTruthFromStaticData::CreateZeroTruthWind() {
-   WeatherTruthFromStaticData zero;
-   zero.InitializeWithZeros();
-   return zero;
+inline WeatherTruthFromStaticData
+WeatherTruthFromStaticData::CreateZeroTruthWind() {
+  WeatherTruthFromStaticData zero;
+  zero.InitializeWithZeros();
+  return zero;
 }
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_WEATHERTRUTHFROMSTATICDATA_H_

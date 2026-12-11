@@ -16,15 +16,13 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
-
-#include <log4cplus/logger.h>
+#ifndef TAFT_INCLUDE_FRAMEWORK_TESTFRAMEWORKAIRCRAFT_H_
+#define TAFT_INCLUDE_FRAMEWORK_TESTFRAMEWORKAIRCRAFT_H_
 
 #include <memory>
 #include <vector>
 
-#include "framework/FmsTestBench.h"
-#include "framework/WeatherTruthFromStaticData.h"
+#include <log4cplus/logger.h>
 #include "public/AircraftControl.h"
 #include "public/AircraftState.h"
 #include "public/FixedMassAircraftPerformance.h"
@@ -32,71 +30,100 @@
 #include "public/SimulationTime.h"
 #include "public/ThreeDOFDynamics.h"
 
+#include "framework/FmsTestBench.h"
+#include "framework/WeatherTruthFromStaticData.h"
+
 namespace mitre::oss::taft {
 
 class TestFrameworkAircraft final : public mitre::oss::simcore::ScenarioEntity {
-  public:
-   bool Update(const mitre::oss::simcore::SimulationTime &time) override;
+ public:
+  bool Update(const mitre::oss::simcore::SimulationTime& time) override;
 
-   const std::vector<mitre::oss::simcore::AircraftState> &GetAircraftStates() const { return m_states; }
+  const std::vector<mitre::oss::simcore::AircraftState>& GetAircraftStates()
+      const {
+    return states_;
+  }
 
-   const int GetStartTime() const override { return m_states[0].GetTime().value(); };
+  const int GetStartTime() const override {
+    return states_[0].GetTime().value();
+  }
 
-   bool IsFinished() const override { return m_fms_test_bench->IsFinished(); }
+  bool IsFinished() const override { return fms_test_bench_->IsFinished(); }
 
-   class Builder final {
-     public:
-      Builder()
-         : performance_(),
-           aircraft_dynamics_model_(),
-           aircraft_control_(),
-           true_weather_(
-                 std::make_shared<WeatherTruthFromStaticData>(WeatherTruthFromStaticData::CreateZeroTruthWind())),
-           fms_test_bench_(),
-           initial_state_() {};
-      ~Builder() = default;
-      std::shared_ptr<TestFrameworkAircraft> Build() const;
-      Builder *WithAircraftPerformance(std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> &performance);
-      Builder *WithAircraftDynamics(std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> &dynamics);
-      Builder *WithAircraftControl(std::shared_ptr<mitre::oss::simcore::AircraftControl> &control);
-      Builder *WithTrueWeather(std::shared_ptr<WeatherTruthFromStaticData> &true_weather);
-      Builder *WithFmsTestBench(const std::shared_ptr<FmsTestBench> &bench);
-      Builder *WithInitialState(const mitre::oss::simcore::AircraftState &initial_state);
+  class Builder final {
+   public:
+    Builder()
+        : performance_(),
+          aircraft_dynamics_model_(),
+          aircraft_control_(),
+          true_weather_(std::make_shared<WeatherTruthFromStaticData>(
+              WeatherTruthFromStaticData::CreateZeroTruthWind())),
+          fms_test_bench_(),
+          initial_state_() {}
+    ~Builder() = default;
+    std::shared_ptr<TestFrameworkAircraft> Build() const;
+    Builder* WithAircraftPerformance(
+        std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>&
+            performance);
+    Builder* WithAircraftDynamics(
+        std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics>& dynamics);
+    Builder* WithAircraftControl(
+        std::shared_ptr<mitre::oss::simcore::AircraftControl>& control);
+    Builder* WithTrueWeather(
+        std::shared_ptr<WeatherTruthFromStaticData>& true_weather);
+    Builder* WithFmsTestBench(const std::shared_ptr<FmsTestBench>& bench);
+    Builder* WithInitialState(
+        const mitre::oss::simcore::AircraftState& initial_state);
 
-      std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> GetAircraftPerformance() const {
-         return performance_;
-      }
-      std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> GetDynamicsModel() const {
-         return aircraft_dynamics_model_;
-      }
-      std::shared_ptr<mitre::oss::simcore::AircraftControl> GetAircraftControl() const { return aircraft_control_; }
-      std::shared_ptr<WeatherTruthFromStaticData> GetWeatherTruth() const { return true_weather_; }
-      std::shared_ptr<FmsTestBench> GetFmsTestBench() const { return fms_test_bench_; }
-      const mitre::oss::simcore::AircraftState &GetInitialState() const { return initial_state_; }
+    std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>
+    GetAircraftPerformance() const {
+      return performance_;
+    }
+    std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> GetDynamicsModel()
+        const {
+      return aircraft_dynamics_model_;
+    }
+    std::shared_ptr<mitre::oss::simcore::AircraftControl> GetAircraftControl()
+        const {
+      return aircraft_control_;
+    }
+    std::shared_ptr<WeatherTruthFromStaticData> GetWeatherTruth() const {
+      return true_weather_;
+    }
+    std::shared_ptr<FmsTestBench> GetFmsTestBench() const {
+      return fms_test_bench_;
+    }
+    const mitre::oss::simcore::AircraftState& GetInitialState() const {
+      return initial_state_;
+    }
 
-     private:
-      std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> performance_;
-      std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> aircraft_dynamics_model_;
-      std::shared_ptr<mitre::oss::simcore::AircraftControl> aircraft_control_;
-      std::shared_ptr<WeatherTruthFromStaticData> true_weather_;
-      std::shared_ptr<FmsTestBench> fms_test_bench_;
-      mitre::oss::simcore::AircraftState initial_state_;
-   };
+   private:
+    std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>
+        performance_;
+    std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics>
+        aircraft_dynamics_model_;
+    std::shared_ptr<mitre::oss::simcore::AircraftControl> aircraft_control_;
+    std::shared_ptr<WeatherTruthFromStaticData> true_weather_;
+    std::shared_ptr<FmsTestBench> fms_test_bench_;
+    mitre::oss::simcore::AircraftState initial_state_;
+  };
 
-   TestFrameworkAircraft(const TestFrameworkAircraft::Builder &builder);
+  TestFrameworkAircraft(const TestFrameworkAircraft::Builder& builder);
 
-  private:
-   static log4cplus::Logger m_logger;
+ private:
+  static log4cplus::Logger logger_;
 
-   void SaveState(mitre::oss::simcore::AircraftState &state, const mitre::oss::simcore::SimulationTime &time);
-   void AddLatitudeLongitude(mitre::oss::simcore::AircraftState &state) const;
+  void SaveState(mitre::oss::simcore::AircraftState& state);
 
-   std::shared_ptr<WeatherTruthFromStaticData> m_weather_truth;
-   std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> m_dynamics;
-   std::shared_ptr<FmsTestBench> m_fms_test_bench;
-   std::shared_ptr<mitre::oss::simcore::AircraftControl> m_aircraft_control;
-   std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance> m_bada_calculator;
-   std::vector<mitre::oss::simcore::AircraftState> m_states;
+  std::shared_ptr<WeatherTruthFromStaticData> weather_truth_;
+  std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> dynamics_;
+  std::shared_ptr<FmsTestBench> fms_test_bench_;
+  std::shared_ptr<mitre::oss::simcore::AircraftControl> aircraft_control_;
+  std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>
+      bada_calculator_;
+  std::vector<mitre::oss::simcore::AircraftState> states_;
 };
 
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_TESTFRAMEWORKAIRCRAFT_H_

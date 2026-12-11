@@ -25,24 +25,33 @@
  *      Author: klewis
  */
 
-#pragma once
+#ifndef TAFT_INCLUDE_FRAMEWORK_REFREADER_H_
+#define TAFT_INCLUDE_FRAMEWORK_REFREADER_H_
 
+#include <cstddef>
+#include <iosfwd>
+#include <memory>
 #include <string>
 
 #include "public/DataReader.h"
+#include <scalar/Time.h>
 
 namespace mitre::oss::taft {
 
 class RefReader : public mitre::oss::simcore::DataReader {
-  public:
-   RefReader(const std::string &file_name, int header_lines, size_t expected_columns);
-   RefReader(std::shared_ptr<std::istream> input_stream, int header_lines, size_t expected_columns);
-   virtual ~RefReader();
-   virtual bool Advance();
-   const Units::SecondsTime GetTimeToFly() const;
+ public:
+  RefReader(const std::string& file_name, int header_lines,
+            std::size_t expected_columns);
+  RefReader(std::shared_ptr<std::istream> input_stream, int header_lines,
+            std::size_t expected_columns);
+  ~RefReader() override;
+  bool Advance() override;
+  const Units::SecondsTime GetTimeToFly() const;
 
-  private:
-   Units::SecondsTime m_time_to_fly;  // column 1
+ private:
+  Units::SecondsTime time_to_fly_;  // column 1
 };
 
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_REFREADER_H_

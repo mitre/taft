@@ -16,13 +16,12 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
-#pragma once
-
-#include <scalar/Angle.h>
-#include <scalar/Length.h>
+#ifndef TAFT_INCLUDE_FRAMEWORK_GUIDANCEFROMSTATICDATA_H_
+#define TAFT_INCLUDE_FRAMEWORK_GUIDANCEFROMSTATICDATA_H_
 
 #include <vector>
 
+#include <log4cplus/logger.h>
 #include "public/AircraftState.h"
 #include "public/AlongPathDistanceCalculator.h"
 #include "public/Guidance.h"
@@ -30,88 +29,101 @@
 #include "public/HorizontalPath.h"
 #include "public/PositionCalculator.h"
 #include "public/PrecalcWaypoint.h"
+#include <scalar/Angle.h>
+#include <scalar/Length.h>
 #include "utility/BoundedValue.h"
 
 namespace mitre::oss::taft {
 class GuidanceFromStaticData final : mitre::oss::simcore::GuidanceCalculator {
-  public:
-   struct VerticalData {
-      VerticalData()
-         : m_time_to_go_sec(),
-           m_distance_to_go_meters(),
-           m_altitude_meters(),
-           m_ias_mps(),
-           m_vertical_speed_mps(),
-           m_ground_speed_mps() {}
+ public:
+  struct VerticalData {
+    VerticalData()
+        : m_time_to_go_sec(),
+          m_distance_to_go_meters(),
+          m_altitude_meters(),
+          m_ias_mps(),
+          m_vertical_speed_mps(),
+          m_ground_speed_mps() {}
 
-      std::vector<double> m_time_to_go_sec;
-      std::vector<double> m_distance_to_go_meters;
-      std::vector<double> m_altitude_meters;
-      std::vector<double> m_ias_mps;
-      std::vector<double> m_vertical_speed_mps;
-      std::vector<double> m_ground_speed_mps;
-   };
-   struct PlannedDescentParameters {
-      PlannedDescentParameters()
-         : planned_transition_altitude(Units::Infinity()),
-           planned_cruise_mach(0) {}
-      Units::Length planned_transition_altitude;
-      double planned_cruise_mach;
-   };
+    std::vector<double> m_time_to_go_sec;
+    std::vector<double> m_distance_to_go_meters;
+    std::vector<double> m_altitude_meters;
+    std::vector<double> m_ias_mps;
+    std::vector<double> m_vertical_speed_mps;
+    std::vector<double> m_ground_speed_mps;
+  };
+  struct PlannedDescentParameters {
+    PlannedDescentParameters()
+        : planned_transition_altitude(Units::Infinity()),
+          planned_cruise_mach(0) {}
+    Units::Length planned_transition_altitude;
+    double planned_cruise_mach;
+  };
 
-   GuidanceFromStaticData();
+  GuidanceFromStaticData();
 
-   GuidanceFromStaticData(const std::vector<mitre::oss::simcore::HorizontalPath> &horizontal_path,
-                          const VerticalData &vertical_path,
-                          const PlannedDescentParameters &planned_descent_parameters);
+  GuidanceFromStaticData(
+      const std::vector<mitre::oss::simcore::HorizontalPath>& horizontal_path,
+      const VerticalData& vertical_path,
+      const PlannedDescentParameters& planned_descent_parameters);
 
-   mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::AircraftState &state) override;
+  mitre::oss::simcore::Guidance Update(
+      const mitre::oss::simcore::AircraftState& state) override;
 
-   const VerticalData &GetVerticalData() const;
+  const VerticalData& GetVerticalData() const;
 
-   const Units::MetersLength GetEstimatedDistanceAlongPath() const;
+  const Units::MetersLength GetEstimatedDistanceAlongPath() const;
 
-   const std::vector<mitre::oss::simcore::HorizontalPath> &GetHorizontalTrajectory() const;
+  const std::vector<mitre::oss::simcore::HorizontalPath>&
+  GetHorizontalTrajectory() const;
 
-  private:
-   static log4cplus::Logger m_logger;
-   enum TurnDirection { LEFT, RIGHT };
+ private:
+  static log4cplus::Logger logger_;
+  enum TurnDirection { kLeft, kRight };
 
-   TurnDirection GetTurnDirection(const Units::Angle course_change);
-   mitre::oss::simcore::Guidance CalculateVerticalGuidance(const mitre::oss::simcore::AircraftState &state,
-                                                           const Units::MetersLength &estimated_distance_to_go,
-                                                           const Units::UnsignedAngle &estimated_course);
-   mitre::oss::simcore::Guidance CalculateHorizontalGuidance(const mitre::oss::simcore::AircraftState &state,
-                                                             const Units::MetersLength &estimated_distance_to_go,
-                                                             const Units::UnsignedAngle &estimated_course);
+  TurnDirection GetTurnDirection(const Units::Angle course_change);
+  mitre::oss::simcore::Guidance CalculateVerticalGuidance(
+      const mitre::oss::simcore::AircraftState& state,
+      const Units::MetersLength& estimated_distance_to_go,
+      const Units::UnsignedAngle& estimated_course);
+  mitre::oss::simcore::Guidance CalculateHorizontalGuidance(
+      const mitre::oss::simcore::AircraftState& state,
+      const Units::MetersLength& estimated_distance_to_go,
+      const Units::UnsignedAngle& estimated_course);
 
-   VerticalData m_vertical_data;
-   std::vector<mitre::oss::simcore::HorizontalPath> m_horizontal_trajectory;
-   mitre::oss::simcore::AlongPathDistanceCalculator m_decrementing_distance_calculator;
-   mitre::oss::simcore::PositionCalculator m_decrementing_position_calculator;
-   Units::Length m_estimated_distance_to_go;
-   mitre::oss::simcore::Guidance m_previous_guidance;
-   PlannedDescentParameters m_planned_descent_parameters;
+  VerticalData vertical_data_;
+  std::vector<mitre::oss::simcore::HorizontalPath> horizontal_trajectory_;
+  mitre::oss::simcore::AlongPathDistanceCalculator
+      decrementing_distance_calculator_;
+  mitre::oss::simcore::PositionCalculator decrementing_position_calculator_;
+  Units::Length estimated_distance_to_go_;
+  mitre::oss::simcore::Guidance previous_guidance_;
+  PlannedDescentParameters planned_descent_parameters_;
 };
 
-inline const Units::MetersLength GuidanceFromStaticData::GetEstimatedDistanceAlongPath() const {
-   return m_estimated_distance_to_go;
+inline const Units::MetersLength
+GuidanceFromStaticData::GetEstimatedDistanceAlongPath() const {
+  return estimated_distance_to_go_;
 }
 
-inline const std::vector<mitre::oss::simcore::HorizontalPath> &GuidanceFromStaticData::GetHorizontalTrajectory() const {
-   return m_horizontal_trajectory;
+inline const std::vector<mitre::oss::simcore::HorizontalPath>&
+GuidanceFromStaticData::GetHorizontalTrajectory() const {
+  return horizontal_trajectory_;
 }
 
-inline const GuidanceFromStaticData::VerticalData &GuidanceFromStaticData::GetVerticalData() const {
-   return m_vertical_data;
+inline const GuidanceFromStaticData::VerticalData&
+GuidanceFromStaticData::GetVerticalData() const {
+  return vertical_data_;
 }
 
-inline GuidanceFromStaticData::TurnDirection GuidanceFromStaticData::GetTurnDirection(
-      const Units::Angle course_change) {
-   if (course_change > Units::ZERO_ANGLE) {
-      return LEFT;
-   } else {
-      return RIGHT;
-   }
+inline GuidanceFromStaticData::TurnDirection
+GuidanceFromStaticData::GetTurnDirection(const Units::Angle course_change) {
+  if (course_change > Units::ZERO_ANGLE) {
+    return kLeft;
+  } else {
+    return kRight;
+  }
 }
 }  // namespace mitre::oss::taft
+
+#endif  // TAFT_INCLUDE_FRAMEWORK_GUIDANCEFROMSTATICDATA_H_
