@@ -16,20 +16,25 @@
 // (c) 2026 The MITRE Corporation. All Rights Reserved.
 // ****************************************************************************
 
+#include "framework/WaypointSequenceReader.h"
+
 #include <stdexcept>
 
-#include "framework/WaypointSequenceReader.h"
+#include "gtest/gtest.h"
+
 #include "test_support.h"
 
 namespace mitre::oss::taft::test {
 class GuidanceInputTest : public TemporaryDirectoryTest {};
 
 TEST_F(GuidanceInputTest, WaypointsRequireAtLeastTwoRows) {
-   for (const auto &data : {"lat,lon,radius,bank\n", "lat,lon,radius,bank\n33,-112,0,0\n"}) {
-      SCOPED_TRACE(data);
-      const auto filename = Write("waypoints.csv", data);
-      EXPECT_THROW(WaypointSequenceReader(filename.string()).ReadFile(), std::runtime_error);
-   }
+  for (const auto& data :
+       {"lat,lon,radius,bank\n", "lat,lon,radius,bank\n33,-112,0,0\n"}) {
+    SCOPED_TRACE(data);
+    const auto filename = Write("waypoints.csv", data);
+    EXPECT_THROW(WaypointSequenceReader(filename.string()).ReadFile(),
+                 std::runtime_error);
+  }
 }
 
-}
+}  // namespace mitre::oss::taft::test

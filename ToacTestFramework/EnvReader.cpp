@@ -25,43 +25,43 @@
 
 #include "framework/EnvReader.h"
 
-#include <scalar/Angle.h>
-#include <scalar/Speed.h>
-#include <scalar/Temperature.h>
-
+#include <cstddef>
+#include <iosfwd>
+#include <memory>
 #include <string>
 
-#include "utility/UtilityConstants.h"
+#include "public/DataReader.h"
+#include <scalar/Time.h>
 
 namespace mitre::oss::taft {
 
-const size_t EnvReader::EXPECTED_ENV_COLUMN_COUNT(7);
+namespace {
+// Legacy ENV fixtures use both five and seven columns. Passing zero to
+// DataReader disables its column-count check.
+constexpr std::size_t kSkipColumnCountCheck = 0;
+}  // namespace
 
-/*
- * FIXME -- There is currently an issue with the ENV files
- * in the test vectors.  Tv02 has 5-column files vs. all
- * other vectors have 7-columns.  For now, we are setting
- * expected_columns to 0 in the superclass constructor,
- * which inhibits column-count checking.
- */
-EnvReader::EnvReader(const std::string &file_name, int header_lines)
-   : DataReader(file_name, header_lines, 0 /* EXPECTED_ENV_COLUMN_COUNT */) {}
+const std::size_t EnvReader::EXPECTED_ENV_COLUMN_COUNT(7);
 
-EnvReader::EnvReader(std::shared_ptr<std::istream> input_stream, int header_lines)
-   : DataReader(input_stream, header_lines, 0 /* EXPECTED_ENV_COLUMN_COUNT */) {}
+EnvReader::EnvReader(const std::string& file_name, int header_lines)
+    : DataReader(file_name, header_lines, kSkipColumnCountCheck) {}
+
+EnvReader::EnvReader(std::shared_ptr<std::istream> input_stream,
+                     int header_lines)
+    : DataReader(input_stream, header_lines, kSkipColumnCountCheck) {}
 
 EnvReader::~EnvReader() {}
 
 bool EnvReader::Advance() {
-   bool result = DataReader::Advance();
-   if (result) {
-      m_time = Units::SecondsTime(GetDouble(0));
-   } else {
-      m_time = DataReader::UNDEFINED_TIME;
-   }
-   return result;
+  bool result = DataReader::Advance();
+  if (result) {
+    time_ = Units::SecondsTime(GetDouble(0));
+  } else {
+    time_ = DataReader::UNDEFINED_TIME;
+  }
+  return result;
 }
 
-const Units::SecondsTime EnvReader::GetTime() const { return m_time; }
+const Units::SecondsTime EnvReader::GetTime() const { return time_; }
 
 }  // namespace mitre::oss::taft

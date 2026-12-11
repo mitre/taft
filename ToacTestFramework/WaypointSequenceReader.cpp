@@ -18,33 +18,38 @@
 
 #include "framework/WaypointSequenceReader.h"
 
+#include <stdexcept>
 #include <vector>
+
+#include <scalar/Angle.h>
+#include <scalar/Length.h>
 
 #include "framework/NumericCsv.h"
 
 namespace mitre::oss::taft {
 
-std::vector<WaypointSequenceReader::WaypointSequenceRow> WaypointSequenceReader::ReadFile() {
-   std::vector<WaypointSequenceRow> data;
-   for (const auto &row : loader::ReadNumericCsv(m_filename, 4, 2)) {
-      WaypointSequenceRow point;
-      point.latitude = Units::DegreesAngle(row[0]);
-      point.longitude = Units::DegreesAngle(row[1]);
-      point.turn_radius = Units::MetersLength(row[2]);
-      point.bank_angle = Units::DegreesAngle(row[3]);
-      data.push_back(point);
-   }
+std::vector<WaypointSequenceReader::WaypointSequenceRow>
+WaypointSequenceReader::ReadFile() {
+  std::vector<WaypointSequenceRow> data;
+  for (const auto& row : loader::ReadNumericCsv(filename_, 4, 2)) {
+    WaypointSequenceRow point;
+    point.latitude = Units::DegreesAngle(row[0]);
+    point.longitude = Units::DegreesAngle(row[1]);
+    point.turn_radius = Units::MetersLength(row[2]);
+    point.bank_angle = Units::DegreesAngle(row[3]);
+    data.push_back(point);
+  }
 
-   static Units::MetersLength tolerance(1);
-   const bool invalid_first_row = data.front().turn_radius > tolerance;
-   const bool invalid_last_row = data.back().turn_radius > tolerance;
-   if (invalid_first_row || invalid_last_row) {
-      throw std::runtime_error(
-            "Waypoint sequence is not allowed to start or end with a turn segment. Please remove the non-zero turn "
-            "radius from the first and last row.");
-   }
+  static Units::MetersLength tolerance(1);
+  const bool invalid_first_row = data.front().turn_radius > tolerance;
+  const bool invalid_last_row = data.back().turn_radius > tolerance;
+  if (invalid_first_row || invalid_last_row) {
+    throw std::runtime_error(
+        "Waypoint sequence is not allowed to start or end with a turn segment. Please remove the non-zero turn "
+        "radius from the first and last row.");
+  }
 
-   return data;
+  return data;
 }
 
 }  // namespace mitre::oss::taft

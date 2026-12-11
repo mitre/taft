@@ -18,29 +18,39 @@
 
 #include "framework/RefReader.h"
 
+#include <cstddef>
+#include <iosfwd>
+#include <memory>
 #include <string>
+
+#include "public/DataReader.h"
+#include <scalar/Time.h>
 
 namespace mitre::oss::taft {
 
-RefReader::RefReader(const std::string &file_name, int header_lines, size_t expected_columns)
-   : DataReader(file_name, header_lines, expected_columns) {}
+RefReader::RefReader(const std::string& file_name, int header_lines,
+                     std::size_t expected_columns)
+    : DataReader(file_name, header_lines, expected_columns) {}
 
-RefReader::RefReader(std::shared_ptr<std::istream> input_stream, int header_lines, size_t expected_columns)
-   : DataReader(input_stream, header_lines, expected_columns) {}
+RefReader::RefReader(std::shared_ptr<std::istream> input_stream,
+                     int header_lines, std::size_t expected_columns)
+    : DataReader(input_stream, header_lines, expected_columns) {}
 
 RefReader::~RefReader() {}
 
 bool RefReader::Advance() {
-   bool have_data = DataReader::Advance();
-   if (have_data) {
-      m_time_to_fly = Units::SecondsTime(GetDouble(0));
-   } else {
-      m_time_to_fly = UNDEFINED_TIME;
-   }
+  bool have_data = DataReader::Advance();
+  if (have_data) {
+    time_to_fly_ = Units::SecondsTime(GetDouble(0));
+  } else {
+    time_to_fly_ = UNDEFINED_TIME;
+  }
 
-   return have_data;
+  return have_data;
 }
 
-const Units::SecondsTime RefReader::GetTimeToFly() const { return m_time_to_fly; }
+const Units::SecondsTime RefReader::GetTimeToFly() const {
+  return time_to_fly_;
+}
 
 }  // namespace mitre::oss::taft
