@@ -1,48 +1,39 @@
 # TAFT documentation
 
-**TAFT** (Test Automation Framework for TOAC) is a C++ framework for running
-configured aircraft-dynamics scenarios and writing CSV results for research and
-test automation. It uses the public
-[aircraft_simulation_core](https://github.com/mitre/aircraft_simulation_core)
-library for aircraft models and simulation infrastructure.
+**TAFT** (Test Automation Framework for TOAC) is a C++ framework for running configured aircraft-dynamics scenarios and writing CSV results for research and test automation.
+It uses the public [aircraft_simulation_core](https://github.com/mitre/aircraft_simulation_core) library for aircraft models and simulation infrastructure.
 
-- [Origin: a copy of FMACM](#origin-a-copy-of-fmacm)
-- [Requirements](#requirements)
-- [Build and test](#build-and-test)
-- [Aircraft-performance providers](#aircraft-performance-providers)
-- [Run a scenario](#run-a-scenario)
-- [Repository layout](#repository-layout)
-- [Continuous integration](#continuous-integration)
-- [Releases and packages](#releases-and-packages)
-- [Maintaining this documentation](#maintaining-this-documentation)
-- [References, license, and public release](#references-license-and-public-release)
+- [TAFT documentation](#taft-documentation)
+  - [Introduction](#introduction)
+    - [Software Requirements](#software-requirements)
+  - [Build and test](#build-and-test)
+    - [Aircraft Performance Providers](#aircraft-performance-providers)
+    - [FMS Test Bench Provider](#fms-test-bench-provider)
+    - [Run a scenario](#run-a-scenario)
+  - [Repository layout](#repository-layout)
+  - [Continuous integration](#continuous-integration)
+  - [Releases and packages](#releases-and-packages)
+  - [Maintaining this documentation](#maintaining-this-documentation)
+  - [References, license, and public release](#references-license-and-public-release)
 
-## Origin: a copy of FMACM
+## Introduction
 
-TAFT started as a copy of the `master` branch of
-[MITRE's FMACM repository](https://github.com/mitre/FMACM), imported into a new
-repository with a clean Git history. It retains FMACM's aircraft-dynamics,
-control, input-reading, and scenario-running code as its initial baseline.
+TAFT started as a copy of the `master` branch of [MITRE's FMACM repository](https://github.com/mitre/FMACM), imported into a new repository with a clean Git history.
+The new TAFT code uses the `mitre::oss::taft` C++ namespace, produces the `TAFT` executable, and an independent version sequence.
 
-New TAFT work uses the `mitre::oss::taft` C++ namespace, the `TAFT` executable,
-and an independent version sequence beginning at `0.0.1`.
-
-## Requirements
+### Software Requirements
 
 - A C++20 compiler, Git, and a build tool such as Make or Ninja.
-- CMake 3.29 or newer. CI uses **3.31.10** to support the inherited dependency
-  build scripts; use that version when reproducing CI locally.
+- CMake 3.29 or newer.
+  CI uses **3.31.10** to support the inherited dependency build scripts; use that version when reproducing CI locally.
 - Internet access on the first configure, or a populated CPM source cache.
   CMake fetches the public dependencies automatically.
-- An FMS test bench and an aircraft-performance provider with its data for
-  simulation runs. The public build supports unit tests and `TAFT --version`
-  with its defaults.
+- An FMS test bench and an aircraft-performance provider with its data for simulation runs.
+  The public build supports unit tests and `TAFT --version` with its defaults.
 
-TAFT pins `aircraft_simulation_core` to `2.1.2` and `yaml-cpp` to `0.9.0`.
-Run manifests and scenario settings use YAML. Scenarios can load truth-weather
-samples from CSV. The root
-[CMakeLists.txt](https://github.com/mitre/taft/blob/main/CMakeLists.txt)
-contains the dependency versions.
+TAFT relies on MITRE's [aircraft_simulation_core](https://github.com/mitre/aircraft_simulation_core) to produce much of it's functionality.
+Run manifests and scenario inputs use YAML (via [yaml-cpp](https://github.com/jbeder/yaml-cpp.git)).
+The root [CMakeLists.txt](https://github.com/mitre/taft/blob/main/CMakeLists.txt) contains the dependency versions.
 
 ## Build and test
 
@@ -55,13 +46,11 @@ cmake --build build --target TAFT --parallel 2
 cmake --build build --target run_tests --parallel 2
 ```
 
-The executable is **`build/bin/TAFT`**. The test report is
-`build/unittest/taft_unit_test_results.xml`. Tests run through the custom
-`run_tests` target, which builds the test executable and runs it with the
-correct resource directory.
+The executable is **`build/bin/TAFT`**.
+The test report is `build/unittest/taft_unit_test_results.xml`.
+Tests run through the custom `run_tests` target, which builds the test executable and runs it with the correct resource directory.
 
-Add `-G Ninja` to the configure command if Ninja is installed and you prefer that
-build tool. The Makefile also provides `make release` and `make tests` shortcuts.
+The Makefile also provides convenient shortcuts for developers.
 
 For an embedded library build without the command-line executable or tests:
 
@@ -71,25 +60,18 @@ cmake -S . -B build-library -DCMAKE_BUILD_TYPE=Release \
 cmake --build build-library --target taft_framework --parallel 2
 ```
 
-The framework's CMake alias is `mitre::oss::taft::framework`; the executable's
-alias is `mitre::oss::taft`.
+The framework's CMake alias is `mitre::oss::taft::framework`; the executable's alias is `mitre::oss::taft`.
 
-## Aircraft-performance providers
+### Aircraft Performance Providers
 
-Propagating the aircraft dynamics requires an aircraft-performance
-implementation. The public build supplies `NullAircraftPerformance` so that the
-project can compile and run provider-independent tests, but its performance
-methods throw when called.
+Propagating the aircraft dynamics requires an aircraft-performance implementation.
+MITRE uses [Eurocontrol BADA v3.16](https://www.eurocontrol.int/model/bada) to satisfy this need.
+The public build supplies `NullAircraftPerformance` so that the project can compile and run provider-independent tests, but its performance methods throw when called.
 
-MITRE's internal implementation uses EUROCONTROL BADA data. That implementation
-and its licensed data are not included in the public repository or release
-packages. Obtain appropriate data and provide the corresponding implementation
-separately.
+> [!NOTE]
+> 🧑‍💻 This software does not contain a BADA implemenation. You must provide your own.
 
-Extend the pinned simcore 2.1.2
-[`mitre::oss::simcore::FixedMassAircraftPerformance` interface](https://github.com/mitre/aircraft_simulation_core/blob/2.1.2/include/public/FixedMassAircraftPerformance.h)
-in your provider library. Providers must use compatible simcore types; rebuild
-providers compiled against simcore 1.x before linking them with TAFT.
+Extend the pinned simcore [`mitre::oss::simcore::FixedMassAircraftPerformance` interface](https://github.com/mitre/aircraft_simulation_core/blob/2.1.2/include/public/FixedMassAircraftPerformance.h) in your provider library.
 
 The existing CMake integration hooks are:
 
@@ -97,25 +79,32 @@ The existing CMake integration hooks are:
 | --- | --- |
 | `TAFT_BADA_TARGET` | Link an existing BADA implementation target and enable the BADA-specific loader path. |
 
-A parent CMake project must define a supplied target before adding TAFT. For a
-custom provider, connect its construction through the aircraft builder or
-[FrameworkAircraftLoader.cpp](https://github.com/mitre/taft/blob/main/ToacTestFramework/loaders/FrameworkAircraftLoader.cpp);
-linking a target alone does not register an arbitrary implementation with the
-command-line loader.
+A parent CMake project must define a supplied target before adding TAFT.
+A custom provider must also connect its construction through the aircraft builder.
+See [FrameworkAircraftLoader::BuildAircraftPerformance](https://github.com/mitre/taft/blob/main/ToacTestFramework/loaders/FrameworkAircraftLoader.cpp#L95-L102); linking a target alone does not register an arbitrary implementation with the command-line loader.
 
-## Run a scenario
+### FMS Test Bench Provider
 
-The [entry point](https://github.com/mitre/taft/blob/main/ToacTestFramework/taft.cpp)
-accepts exactly one argument: either `--version` or a configuration-file path.
+TAFT is designed to run in an FMS Test Bench testing environment.
+Therefore, TAFT does not contain a Flight Managament System or model of one.
+Users must provide their own since that is the system targeted by test procedures.
 
-A run manifest lists one or more scenario YAML files in execution order:
+> [!NOTE]
+> More details are coming on how this is expected to work...
+
+### Run a scenario
+
+The [entry point](https://github.com/mitre/taft/blob/main/ToacTestFramework/taft.cpp) accepts exactly one argument: either `--version` or a configuration file.
+
+A configuration file lists one or more scenario YAML files in execution order:
 
 ```yaml
 scenarios:
   - test-framework-scenario.yaml
 ```
 
-Each scenario contains a nonempty aircraft list. For example:
+Each scenario YAML file contains a nonempty aircraft list.
+For example:
 
 ```yaml
 bada_data_path: /path/to/bada
@@ -125,77 +114,24 @@ aircraft:
     env_csv_file: example-weather.csv
 ```
 
-The [Run_Files directory](https://github.com/mitre/taft/tree/main/Run_Files)
-contains YAML templates and example CSV files. The standalone CLI parses the
-template and reports `No FMS test bench configured.` when setting up the aircraft.
-To run a simulation, pass a `TestFrameworkScenario::FmsTestBenchFactory` from
-your application and supply an aircraft-performance provider. 
-`bada_data_path` is required when using the BADA integration.
+The [Run_Files directory](https://github.com/mitre/taft/tree/main/Run_Files) contains YAML templates and example CSV files.
 
-To check the standalone CLI with the template, run this from the repository root.
+To run this example, use:
 
 ```bash
 ./build/bin/TAFT Run_Files/test-framework-configuration.yaml
 ```
 
-The command-line file path resolves from the working directory. Paths inside
-each YAML file resolve relative to that file, including scenario paths in the
-manifest and CSV/provider paths in scenarios. Absolute paths are accepted.
-CSV output remains in the working directory; output names use the scenario
-filename without its `.yaml` or `.yml` extension. Each scenario writes
-`<scenario>_AcStates.csv`. Multi-aircraft runs combine all aircraft in that file
-and prepend an `acid` column.
-IDs start at 1 in YAML aircraft order, and rows are grouped by aircraft with
-increasing times within each aircraft.
-A run rejects colliding output names before simulating; use distinct scenario
-filenames within a manifest.
+The command-line file path resolves from the working directory.
+Paths inside each YAML file resolve relative to that file, including scenario paths in the manifest and CSV/provider paths in scenarios.
+Absolute paths are accepted.
+CSV output remains in the working directory; output names use the scenario filename without its `.yaml` or `.yml` extension.
+Each scenario writes `<scenario>_AcStates.csv`.
+Multi-aircraft runs combine all aircraft in that file and prepend an `acid` column.
+IDs start at 1 in YAML aircraft order, and rows are grouped by aircraft with increasing times within each aircraft.
+A run rejects colliding output names before simulating; use distinct scenario filenames within a manifest.
 
-Aircraft settings:
-
-| Setting | Meaning/default |
-| --- | --- |
-| `ac_type` | Required provider aircraft code. |
-| `speed_management_type` | Required `pitch` or `thrust`. |
-| `initial_time_seconds` | Nonnegative integer; defaults to `0`. |
-| `initial_mass_fraction` | Fraction in `[0, 1]`; defaults to `0.5`. |
-| `env_csv_file` | Optional truth-weather CSV; omission uses zero wind. |
-| `env_data_index` | `time` (default) or `dtg`, the distance-to-go reported by the bench. |
-| `fms_test_bench` | Optional file paths passed to the bench factory during aircraft setup. |
-
-### FMS test bench inputs
-
-Each aircraft can supply any of these paths. 
-
-```yaml
-aircraft:
-  - ac_type: REPLACE_WITH_AIRCRAFT_CODE
-    speed_management_type: pitch
-    fms_test_bench:
-      rta_clearance_file: inputs/clearance.txt
-      flight_plan_file: inputs/route.txt
-      forecast_weather_file: inputs/forecast.txt
-```
-
-TAFT resolves these paths relative to the scenario YAML and accepts absolute
-paths. The bench decides which files it needs and opens and validates them in
-its own formats, exact format TBD. `forecast_weather_file` goes to the bench for prediction.
-`env_csv_file` supplies the truth weather the aircraft model flies through.
-
-The factory can use the resolved paths when it constructs a bench for each
-aircraft. Omitted paths are empty in `aircraft.fms_test_bench_inputs`.
-
-```cpp
-namespace taft = mitre::oss::taft;
-
-taft::TestFrameworkScenario scenario(
-      configuration, [](const taft::AircraftConfiguration &aircraft, int aircraft_id) {
-         return std::make_shared<MyFmsTestBench>(aircraft.fms_test_bench_inputs, aircraft_id);
-      });
-scenario.SimulateAllIterations();
-```
-
-Logging is configured by `log4cplus.properties`; the repository and binary
-packages include a starting configuration.
+Logging is configured by `log4cplus.properties`; the repository and binary packages include a starting configuration.
 
 ## Repository layout
 
@@ -212,33 +148,28 @@ packages include a starting configuration.
 
 ## Continuous integration
 
-GitHub Actions builds TAFT, runs unit tests, and checks extracted binary packages
-on `ubuntu-latest`, `macos-latest`, and Rocky Linux 9. The Rocky job is named
-`rocky-latest` and runs in `rockylinux:9` on an Ubuntu host; that container tag
-tracks the latest minor release in the Rocky Linux 9 series.
+GitHub Actions builds TAFT, runs unit tests, and checks extracted binary packages on `ubuntu-latest`, `macos-latest`, and Rocky Linux 9.
+The Rocky job is named `rocky-latest` and runs in `rockylinux:9` on an Ubuntu host; that container tag tracks the latest minor release in the Rocky Linux 9 series.
 
 The workflow layout follows `aircraft_simulation_core`:
 
-- [ci.yml](https://github.com/mitre/taft/blob/main/.github/workflows/ci.yml)
-  validates PRs targeting `main`, pushes to `main`, and merge-queue groups.
-- [build.yml](https://github.com/mitre/taft/blob/main/.github/workflows/build.yml)
-  provides the shared build, unit-test, and package-check matrix.
-- [release.yml](https://github.com/mitre/taft/blob/main/.github/workflows/release.yml)
-  validates pushed version tags and publishes tested packages.
+- [ci.yml](https://github.com/mitre/taft/blob/main/.github/workflows/ci.yml) validates PRs targeting `main`, pushes to `main`, and merge-queue groups.
+- [build.yml](https://github.com/mitre/taft/blob/main/.github/workflows/build.yml) provides the shared build, unit-test, and package-check matrix.
+- [release.yml](https://github.com/mitre/taft/blob/main/.github/workflows/release.yml) validates pushed version tags and publishes tested packages.
 
-CI also builds this guide with GitHub's Jekyll Pages builder. The **`CI required`**
-check passes only when the documentation build and the complete platform matrix
-succeed. Select that check in the `main` ruleset. Platform jobs upload their test
-reports and binary archives; the docs job uploads a rendered site preview.
+CI also builds this guide with GitHub's Jekyll Pages builder.
+The **`CI required`** check passes only when the documentation build and the complete platform matrix succeed.
+Select that check in the `main` ruleset.
+Platform jobs upload their test reports and binary archives; the docs job uploads a rendered site preview.
 
 ## Releases and packages
 
 Download published packages from [GitHub Releases](https://github.com/mitre/taft/releases).
 
-Tags must match the numeric project version in `CMakeLists.txt`. Both `0.0.1`
-and `v0.0.1` are supported; a suffix such as `v0.0.1-rc.1` creates a prerelease.
-The tagged commit must be the checkout being validated. Stable release commits
-must be reachable from `main`; prereleases can test unmerged branch commits.
+Tags must match the numeric project version in `CMakeLists.txt`.
+Both `0.0.1` and `v0.0.1` are supported; a suffix such as `v0.0.1-rc.1` creates a prerelease.
+The tagged commit must be the checkout being validated.
+Stable release commits must be reachable from `main`; prereleases can test unmerged branch commits.
 
 After merging the intended release commit into `main`, create and push its tag:
 
@@ -248,16 +179,14 @@ git push origin v0.0.1
 ```
 
 Tag validation and all three platform builds must pass before publication.
-CI assembles a draft release, attaches three binary archives, a source archive,
-and `SHA256SUMS`, then publishes it with generated notes. Drafts can be resumed;
-published releases are not replaced. Notes group changes by breaking changes,
-features, fixes, documentation, and other changes.
+CI assembles a draft release, attaches three binary archives, a source archive, and `SHA256SUMS`, then publishes it with generated notes.
+Drafts can be resumed; published releases are not replaced.
+Notes group changes by breaking changes, features, fixes, documentation, and other changes.
 
-Binary archives are named `taft-VERSION-PLATFORM-ARCH.tar.gz`. They include
-`bin/TAFT`, logging configuration, this guide, example inputs, and license
-notices. Extract an archive matching your OS and architecture and run
-`./bin/TAFT --version` from the extracted top-level directory. Providers and
-licensed performance data are supplied separately.
+Binary archives are named `taft-VERSION-PLATFORM-ARCH.tar.gz`.
+They include `bin/TAFT`, logging configuration, this guide, example inputs, and license notices.
+Extract an archive matching your OS and architecture and run `./bin/TAFT --version` from the extracted top-level directory.
+Providers and licensed performance data are supplied separately.
 
 To build a binary archive locally after compiling TAFT:
 
@@ -268,30 +197,25 @@ cpack --config build/CPackConfig.cmake -B build/packages
 ## Maintaining this documentation
 
 The published site is [mitre.github.io/taft](https://mitre.github.io/taft/).
-GitHub Pages publishes the `docs` folder from `main`. Merging documentation
-changes into `main` automatically triggers the Pages build and deployment; no
-separate website repository or manual HTML edits are needed.
+GitHub Pages publishes the `docs` folder from `main`.
+Merging documentation changes into `main` automatically triggers the Pages build and deployment; no separate website repository or manual HTML edits are needed.
 
-Edit **`docs/README.md`** for the guide and **`docs/_config.yml`** for its title,
-description, theme, and `/taft` base path. Keep the root README brief and point
-it here. Small-screen styling lives in `docs/assets/css/style.scss` and extends
-the existing Minimal theme. Use full GitHub URLs for repository files outside `docs` so that those
-links work on both GitHub and the published site. Retain FMACM URLs only for
-upstream provenance and explicitly deferred legacy references.
+Edit **`docs/README.md`** for the guide and **`docs/_config.yml`** for its title, description, theme, and `/taft` base path.
+Keep the root README brief and point it here.
+Small-screen styling lives in `docs/assets/css/style.scss` and extends the existing Minimal theme.
+Use full GitHub URLs for repository files outside `docs` so that those links work on both GitHub and the published site.
+Retain FMACM URLs only for upstream provenance and explicitly deferred legacy references.
 
-Open a PR to preview the documentation build before merging. The `Documentation`
-job checks the generated homepage and uploads a `documentation-preview`
-artifact. Production publication continues through the existing Pages
-`main:/docs` setting; the PR preview does not deploy the site.
+Open a PR to preview the documentation build before merging.
+The `Documentation` job checks the generated homepage and uploads a `documentation-preview` artifact.
+Production publication continues through the existing Pages `main:/docs` setting; the PR preview does not deploy the site.
 
 ## References, license, and public release
 
-- MITRE's [point-mass aircraft-model derivation](https://www.mitre.org/publications/technical-papers/derivation-of-a-point-mass-aircraft-model-used-for-fast-time)
-  documents the inherited model background.
-- [RTCA](https://www.rtca.org) publishes the applicable standards, including
-  DO-328B and DO-361A. Consult those documents for requirements and applicability.
-- TAFT is distributed under the
-  [Apache License 2.0](https://github.com/mitre/taft/blob/main/LICENSE).
+- MITRE's [point-mass aircraft-model derivation](https://www.mitre.org/publications/technical-papers/derivation-of-a-point-mass-aircraft-model-used-for-fast-time) documents the inherited model background.
+- [RTCA](https://www.rtca.org) publishes the applicable standards, including DO-328B and DO-361A.
+  Consult those documents for requirements and applicability.
+- TAFT is distributed under the [Apache License 2.0](https://github.com/mitre/taft/blob/main/LICENSE).
 
 > This is the copyright work of The MITRE Corporation, and was produced for the U. S. Government under
 > Contract Number 693KA8-22-C-00001, and is subject to Federal Aviation Administration Acquisition
@@ -309,6 +233,5 @@ artifact. Production publication continues through the existing Pages
 >
 > Approved for Public Release; Distribution Unlimited. 26-2350
 
-MITRE requests that deployments or embedded uses be reported to
-[opensource@mitre.org](mailto:opensource@mitre.org). Questions about MITRE open
-source technologies can be sent to the same address.
+MITRE requests that deployments or embedded uses be reported to [opensource@mitre.org](mailto:opensource@mitre.org).
+Questions about MITRE open source technologies can be sent to the same address.
