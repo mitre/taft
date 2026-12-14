@@ -50,7 +50,7 @@ TestFrameworkScenario::TestFrameworkScenario(const ScenarioConfiguration& config
     throw std::runtime_error(configuration.source_file.string() + ": bada_data_path: required by the BADA provider");
   }
   aaesim::bada::Bada3Factory::SetBadaDataPath(configuration.bada_data_path.string(),
-                                              mitre::oss::simcore::Atmosphere::AtmosphereType::BADA37);
+                                              mitre::oss::simcore::Atmosphere::AtmosphereType::BADA316);
 #endif
   int aircraft_id = 1;
   for (const auto& aircraft : configuration.aircraft) {
