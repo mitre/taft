@@ -40,104 +40,104 @@ class NullAircraftPerformance final : public mitre::oss::simcore::FixedMassAircr
                            const mitre::oss::simcore::bada_utils::FlapConfiguration& current_flap_configuration,
                            double& cd0, double& cd2, double& gear,
                            mitre::oss::simcore::bada_utils::FlapConfiguration& flap_configuration) const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   void GetCurrentDragCoefficients(double& cd0, /** [out] parasitic drag coefficient */
                                   double& cd2, /** [out] induced drag coefficient */
                                   double& gear /** [out] landing gear drag coefficient */
   ) const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   void GetDragCoefficientsAndIncrementFlapConfiguration(
       const Units::Speed& calibrated_airspeed, const Units::Length& altitude_msl, double& cd0, double& cd2,
       double& gear, mitre::oss::simcore::bada_utils::FlapConfiguration& updated_flap_setting) override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   void GetConfigurationForIncreasedDrag(
       const Units::Speed& calibrated_airspeed, const Units::Length& altitude_msl,
       mitre::oss::simcore::bada_utils::FlapConfiguration& updated_flap_setting) override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   Units::NewtonsForce GetMaxThrust(const Units::Length& altitude_msl,
                                    mitre::oss::simcore::bada_utils::FlapConfiguration flap_configuration,
                                    mitre::oss::simcore::bada_utils::EngineThrustMode engine_thrust_mode,
                                    Units::AbsCelsiusTemperature temperature_offset) const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   void GetCoefficientsForFlapConfiguration(mitre::oss::simcore::bada_utils::FlapConfiguration flap_configuration,
                                            double& cd0, double& cd2, double& gear) const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::FlapConfiguration GetFlapConfigurationForState(
       const Units::Speed& calibrated_airspeed, const Units::Length& altitude_msl,
       const mitre::oss::simcore::bada_utils::FlapConfiguration& current_flap_configuration) const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   Units::Mass GetAircraftMass() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   double GetAircraftMassPercentile() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::FlapSpeeds GetFlapSpeeds() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::FlapConfiguration GetCurrentFlapConfiguration() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   void UpdateMassFraction(BoundedValue<double, 0, 1> mass_fraction) override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::AircraftType GetAircraftTypeInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::Mass GetAircraftMassInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::FlightEnvelope GetFlightEnvelopeInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::Aerodynamics GetAerodynamicsInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::EngineThrust GetEngineThrustInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::FuelFlow GetFuelFlowInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::GroundMovement GetGroundMovementInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::Procedure GetProcedureInformation(unsigned int index) const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   mitre::oss::simcore::bada_utils::AircraftPerformance GetAircraftPerformanceInformation() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 
   std::string GetAircraftTypeIdentifier() const override {
-    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.7");
+    throw std::runtime_error("intentionally unimplemented code: please implement BADA v3.16");
   }
 };
 }  // namespace mitre::oss::taft
