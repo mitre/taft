@@ -32,9 +32,8 @@
 namespace mitre::oss::taft {
 
 std::vector<std::string> AircraftStateWriter::column_names_ = {
-    "Time[sec]",     "V(ias)[m/s]",   "V(tas)[m/s]", "vRate[m/s]",
-    "x[m]",          "y[m]",          "h[m]",        "gs[mps]",
-    "latitude[deg]", "longitude[deg]"};
+    "Time[sec]", "V(ias)[m/s]", "V(tas)[m/s]", "vRate[m/s]",    "x[m]",
+    "y[m]",      "h[m]",        "gs[mps]",     "latitude[deg]", "longitude[deg]"};
 
 void AircraftStateWriter::Finish() {
   if (data_to_write_.empty()) {
@@ -72,14 +71,12 @@ void AircraftStateWriter::Finish() {
   std::for_each(data_to_write_.cbegin(), data_to_write_.cend(), data_inserter);
 
   os.close();
-  if (os.get_ofstream().fail())
-    throw std::runtime_error("Failed writing output file: " + filename);
+  if (os.get_ofstream().fail()) throw std::runtime_error("Failed writing output file: " + filename);
   data_to_write_.clear();
   m_finished = true;
 }
 
-void AircraftStateWriter::Gather(
-    std::vector<mitre::oss::simcore::AircraftState> aircraft_states) {
+void AircraftStateWriter::Gather(std::vector<mitre::oss::simcore::AircraftState> aircraft_states) {
   auto data_gatherer = [this](const mitre::oss::simcore::AircraftState& state) {
     DataToWrite data;
     data.aircraft_id = state.GetUniqueId();
@@ -95,8 +92,7 @@ void AircraftStateWriter::Gather(
     data.longitude = state.GetLongitude();
     this->data_to_write_.push_back(data);
   };
-  std::for_each(aircraft_states.cbegin(), aircraft_states.cend(),
-                data_gatherer);
+  std::for_each(aircraft_states.cbegin(), aircraft_states.cend(), data_gatherer);
 }
 
 }  // namespace mitre::oss::taft

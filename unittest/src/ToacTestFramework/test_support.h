@@ -30,16 +30,12 @@ namespace mitre::oss::taft::test {
 class TemporaryDirectoryTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    directory =
-        std::filesystem::temp_directory_path() /
-        ("taft-test-" +
-         std::to_string(
-             std::chrono::steady_clock::now().time_since_epoch().count()));
+    directory = std::filesystem::temp_directory_path() /
+                ("taft-test-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     std::filesystem::create_directories(directory);
   }
   void TearDown() override { std::filesystem::remove_all(directory); }
-  std::filesystem::path Write(const std::string& name,
-                              const std::string& text) {
+  std::filesystem::path Write(const std::string& name, const std::string& text) {
     const auto path = directory / name;
     std::filesystem::create_directories(path.parent_path());
     std::ofstream stream(path);

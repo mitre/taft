@@ -28,8 +28,7 @@
 
 namespace mitre::oss::taft {
 
-std::vector<WaypointSequenceReader::WaypointSequenceRow>
-WaypointSequenceReader::ReadFile() {
+std::vector<WaypointSequenceReader::WaypointSequenceRow> WaypointSequenceReader::ReadFile() {
   std::vector<WaypointSequenceRow> data;
   for (const auto& row : loader::ReadNumericCsv(filename_, 4, 2)) {
     WaypointSequenceRow point;

@@ -39,8 +39,7 @@ int main(int argc, char* argv[]) {
   const auto logger = log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
   LOG4CPLUS_INFO(logger, "running " << TAFT_VERSION);
   if (argc != 2) {
-    LOG4CPLUS_FATAL(
-        logger, "Provide exactly one argument: --version or a run YAML file.");
+    LOG4CPLUS_FATAL(logger, "Provide exactly one argument: --version or a run YAML file.");
     return EXIT_FAILURE;
   }
   if (std::string(argv[1]) == "--version") {
@@ -50,8 +49,7 @@ int main(int argc, char* argv[]) {
   try {
     const auto configurations = mitre::oss::taft::LoadRunScenarios(argv[1]);
     for (const auto& configuration : configurations) {
-      LOG4CPLUS_INFO(logger, "Processing Scenario File: "
-                                 << configuration.source_file.string());
+      LOG4CPLUS_INFO(logger, "Processing Scenario File: " << configuration.source_file.string());
       mitre::oss::taft::TestFrameworkScenario scenario(configuration);
       scenario.SimulateAllIterations();
     }

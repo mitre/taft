@@ -38,25 +38,20 @@ class WindInterpolator final : public mitre::oss::simcore::Wind {
   };
   WindInterpolator() = default;
   void UpdateWindDataPoint(const WeatherDataPoint& data_point);
-  void InterpolateWindScalar(Units::Angle lat_in, Units::Angle lon_in,
-                             Units::Length altitude, Units::Speed& east_west,
+  void InterpolateWindScalar(Units::Angle lat_in, Units::Angle lon_in, Units::Length altitude, Units::Speed& east_west,
                              Units::Speed& north_south) override;
 
-  Units::KelvinTemperature InterpolateTemperature(
-      const Units::Angle latitude_in, const Units::Angle longitude_in,
-      const Units::Length altitude) override;
+  Units::KelvinTemperature InterpolateTemperature(const Units::Angle latitude_in, const Units::Angle longitude_in,
+                                                  const Units::Length altitude) override;
 
-  Units::Pressure InterpolatePressure(const Units::Angle latitude_in,
-                                      const Units::Angle longitude_in,
+  Units::Pressure InterpolatePressure(const Units::Angle latitude_in, const Units::Angle longitude_in,
                                       const Units::Length altitude) override;
-  void InterpolateWind(Units::Angle latitude_in, Units::Angle longitude_in,
-                       Units::Length altitude, Units::Speed& u,
+  void InterpolateWind(Units::Angle latitude_in, Units::Angle longitude_in, Units::Length altitude, Units::Speed& u,
                        Units::Speed& v) override;
 
-  void InterpolateWindMatrix(
-      Units::Angle lat_in, Units::Angle lon_in, Units::Length alt_in,
-      mitre::oss::simcore::WindStack& east_west,
-      mitre::oss::simcore::WindStack& north_south) override;
+  void InterpolateWindMatrix(Units::Angle lat_in, Units::Angle lon_in, Units::Length alt_in,
+                             mitre::oss::simcore::WindStack& east_west,
+                             mitre::oss::simcore::WindStack& north_south) override;
 
  private:
   WeatherDataPoint weather_data_point_;

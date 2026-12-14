@@ -32,13 +32,10 @@ namespace mitre::oss::taft {
 
 class NullFmsTestBench final : public FmsTestBench {
  public:
-  InitialConditions GetInitialConditions() const override {
-    throw std::runtime_error("No FMS test bench configured.");
-  }
+  InitialConditions GetInitialConditions() const override { throw std::runtime_error("No FMS test bench configured."); }
 
-  mitre::oss::simcore::Guidance Update(
-      const mitre::oss::simcore::SimulationTime&,
-      const mitre::oss::simcore::AircraftState&) override {
+  mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::SimulationTime&,
+                                       const mitre::oss::simcore::AircraftState&) override {
     throw std::runtime_error("No FMS test bench configured.");
   }
 

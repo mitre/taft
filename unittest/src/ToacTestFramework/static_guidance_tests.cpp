@@ -60,13 +60,11 @@ class StaticGuidanceTest : public ::testing::Test {
     return GuidanceFromStaticData(horizontal_path, vertical_path, parameters);
   }
 
-  mitre::oss::simcore::AircraftState CreateState(double distance,
-                                                 double altitude) {
+  mitre::oss::simcore::AircraftState CreateState(double distance, double altitude) {
     return mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0))
         .Position(Units::MetersLength(distance), Units::MetersLength(0))
         ->AltitudeMsl(Units::MetersLength(altitude))
-        ->GroundSpeed(Units::MetersPerSecondSpeed(140),
-                      Units::MetersPerSecondSpeed(0))
+        ->GroundSpeed(Units::MetersPerSecondSpeed(140), Units::MetersPerSecondSpeed(0))
         ->Build();
   }
 };
@@ -76,16 +74,11 @@ TEST_F(StaticGuidanceTest, InterpolatesIasBelowTransitionAltitude) {
   const auto guidance = calculator.Update(CreateState(1500, 1999));
 
   EXPECT_TRUE(guidance.IsValid());
-  EXPECT_EQ(guidance.GetSelectedSpeedType(),
-            SpeedValueType::INDICATED_AIR_SPEED);
-  EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(), 130,
-              1e-9);
-  EXPECT_NEAR(Units::MetersLength(guidance.m_reference_altitude).value(), 2500,
-              1e-9);
-  EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_vertical_speed).value(),
-              -4.5, 1e-9);
-  EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ground_speed).value(), 140,
-              1e-9);
+  EXPECT_EQ(guidance.GetSelectedSpeedType(), SpeedValueType::INDICATED_AIR_SPEED);
+  EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(), 130, 1e-9);
+  EXPECT_NEAR(Units::MetersLength(guidance.m_reference_altitude).value(), 2500, 1e-9);
+  EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_vertical_speed).value(), -4.5, 1e-9);
+  EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ground_speed).value(), 140, 1e-9);
 }
 
 TEST_F(StaticGuidanceTest, SelectsPlannedMachAtAndAboveTransitionAltitude) {
@@ -97,8 +90,7 @@ TEST_F(StaticGuidanceTest, SelectsPlannedMachAtAndAboveTransitionAltitude) {
     EXPECT_TRUE(guidance.IsValid());
     EXPECT_EQ(guidance.GetSelectedSpeedType(), SpeedValueType::MACH_SPEED);
     EXPECT_DOUBLE_EQ(guidance.GetMachCommand(), 0.78);
-    EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(),
-                130, 1e-9);
+    EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(), 130, 1e-9);
   }
 }
 
@@ -109,10 +101,8 @@ TEST_F(StaticGuidanceTest, PreservesProfileValuesAtSamples) {
     const auto guidance = calculator.Update(CreateState(distance, 1999));
 
     EXPECT_TRUE(guidance.IsValid());
-    EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(),
-                100 + distance / 50, 1e-9);
-    EXPECT_NEAR(Units::MetersLength(guidance.m_reference_altitude).value(),
-                1000 + distance, 1e-9);
+    EXPECT_NEAR(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(), 100 + distance / 50, 1e-9);
+    EXPECT_NEAR(Units::MetersLength(guidance.m_reference_altitude).value(), 1000 + distance, 1e-9);
   }
 }
 
@@ -120,8 +110,7 @@ TEST_F(StaticGuidanceTest, RejectsMachOutsideExistingBounds) {
   for (double mach : {-0.01, 1.01}) {
     SCOPED_TRACE(mach);
     auto calculator = CreateGuidance(mach);
-    EXPECT_THROW(calculator.Update(CreateState(1500, 2000)),
-                 BoundedValueException<double>);
+    EXPECT_THROW(calculator.Update(CreateState(1500, 2000)), BoundedValueException<double>);
   }
 }
 
@@ -154,8 +143,7 @@ TEST_F(StaticGuidanceTest, ReusesGuidanceUntilDistanceDecreases) {
   const auto advanced = calculator.Update(CreateState(1400, 2001));
   EXPECT_EQ(advanced.GetSelectedSpeedType(), SpeedValueType::MACH_SPEED);
   EXPECT_DOUBLE_EQ(advanced.GetMachCommand(), 0.78);
-  EXPECT_NEAR(Units::MetersPerSecondSpeed(advanced.m_ias_command).value(), 128,
-              1e-9);
+  EXPECT_NEAR(Units::MetersPerSecondSpeed(advanced.m_ias_command).value(), 128, 1e-9);
 }
 
 TEST_F(StaticGuidanceTest, HandlesProfileAndRouteEndpoints) {
@@ -174,29 +162,23 @@ TEST_F(StaticGuidanceTest, HandlesProfileAndRouteEndpoints) {
   vertical.m_vertical_speed_mps = {0, 0, 0};
   vertical.m_ground_speed_mps = {100, 120, 140};
   GuidanceFromStaticData calculator(path, vertical, {});
-  const auto state =
-      mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0))
-          .Position(Units::MetersLength(2000), Units::MetersLength(0))
-          ->AltitudeMsl(Units::MetersLength(3000))
-          ->GroundSpeed(Units::MetersPerSecondSpeed(140),
-                        Units::MetersPerSecondSpeed(0))
-          ->Build();
+  const auto state = mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0))
+                         .Position(Units::MetersLength(2000), Units::MetersLength(0))
+                         ->AltitudeMsl(Units::MetersLength(3000))
+                         ->GroundSpeed(Units::MetersPerSecondSpeed(140), Units::MetersPerSecondSpeed(0))
+                         ->Build();
   const auto guidance = calculator.Update(state);
-  EXPECT_DOUBLE_EQ(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(),
-                   140);
+  EXPECT_DOUBLE_EQ(Units::MetersPerSecondSpeed(guidance.m_ias_command).value(), 140);
   for (double distance : {1000.0, 0.0, -1.0}) {
     SCOPED_TRACE(distance);
-    const auto next =
-        mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(1))
-            .Position(Units::MetersLength(distance), Units::MetersLength(0))
-            ->AltitudeMsl(Units::MetersLength(1000))
-            ->GroundSpeed(Units::MetersPerSecondSpeed(100),
-                          Units::MetersPerSecondSpeed(0))
-            ->Build();
+    const auto next = mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(1))
+                          .Position(Units::MetersLength(distance), Units::MetersLength(0))
+                          ->AltitudeMsl(Units::MetersLength(1000))
+                          ->GroundSpeed(Units::MetersPerSecondSpeed(100), Units::MetersPerSecondSpeed(0))
+                          ->Build();
     const auto result = calculator.Update(next);
     EXPECT_TRUE(result.IsValid());
-    EXPECT_TRUE(
-        std::isfinite(Units::MetersLength(result.m_cross_track_error).value()));
+    EXPECT_TRUE(std::isfinite(Units::MetersLength(result.m_cross_track_error).value()));
   }
   EXPECT_LT(calculator.GetEstimatedDistanceAlongPath().value(), 0);
 }

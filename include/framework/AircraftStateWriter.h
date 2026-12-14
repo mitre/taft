@@ -33,8 +33,7 @@ namespace mitre::oss::taft {
 class AircraftStateWriter final : public mitre::oss::simcore::OutputHandler {
  public:
   explicit AircraftStateWriter(bool include_aircraft_id = false)
-      : mitre::oss::simcore::OutputHandler("", "_AcStates.csv"),
-        include_aircraft_id_(include_aircraft_id) {}
+      : mitre::oss::simcore::OutputHandler("", "_AcStates.csv"), include_aircraft_id_(include_aircraft_id) {}
   void Finish() override;
   void Gather(std::vector<mitre::oss::simcore::AircraftState> aircraft_states);
 

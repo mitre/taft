@@ -46,8 +46,7 @@ const std::size_t EnvReader::EXPECTED_ENV_COLUMN_COUNT(7);
 EnvReader::EnvReader(const std::string& file_name, int header_lines)
     : DataReader(file_name, header_lines, kSkipColumnCountCheck) {}
 
-EnvReader::EnvReader(std::shared_ptr<std::istream> input_stream,
-                     int header_lines)
+EnvReader::EnvReader(std::shared_ptr<std::istream> input_stream, int header_lines)
     : DataReader(input_stream, header_lines, kSkipColumnCountCheck) {}
 
 EnvReader::~EnvReader() {}

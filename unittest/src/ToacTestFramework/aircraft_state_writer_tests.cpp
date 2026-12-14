@@ -34,16 +34,14 @@
 namespace mitre::oss::taft::test {
 class AircraftStateWriterTest : public TemporaryDirectoryTest {
  protected:
-  std::vector<std::vector<std::string>> ReadCsv(
-      const std::filesystem::path& file) {
+  std::vector<std::vector<std::string>> ReadCsv(const std::filesystem::path& file) {
     std::ifstream input(file);
     EXPECT_TRUE(input.is_open());
     std::vector<std::vector<std::string>> rows;
     for (std::string line; std::getline(input, line);) {
       std::istringstream stream(line);
       std::vector<std::string> cells;
-      for (std::string cell; std::getline(stream, cell, ',');)
-        cells.push_back(cell);
+      for (std::string cell; std::getline(stream, cell, ',');) cells.push_back(cell);
       rows.push_back(cells);
     }
     return rows;
@@ -53,23 +51,16 @@ class AircraftStateWriterTest : public TemporaryDirectoryTest {
 TEST_F(AircraftStateWriterTest, ReportsOpenFailure) {
   AircraftStateWriter writer;
   writer.SetScenarioName((directory / "does-not-exist/scenario").string());
-  writer.Gather(
-      {mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0))
-           .Build()});
+  writer.Gather({mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0)).Build()});
   EXPECT_THROW(writer.Finish(), std::runtime_error);
 }
 
 TEST_F(AircraftStateWriterTest, CombinesAircraftWithTheirIdentifiers) {
   AircraftStateWriter writer(true);
   writer.SetScenarioName((directory / "multi").string());
-  writer.Gather(
-      {mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0))
-           .Build(),
-       mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(1))
-           .Build()});
-  writer.Gather(
-      {mitre::oss::simcore::AircraftState::Builder(2, Units::SecondsTime(60))
-           .Build()});
+  writer.Gather({mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(0)).Build(),
+                 mitre::oss::simcore::AircraftState::Builder(1, Units::SecondsTime(1)).Build()});
+  writer.Gather({mitre::oss::simcore::AircraftState::Builder(2, Units::SecondsTime(60)).Build()});
   writer.Finish();
   const auto rows = ReadCsv(directory / "multi_AcStates.csv");
   ASSERT_EQ(rows.size(), 4);
@@ -87,16 +78,12 @@ TEST_F(AircraftStateWriterTest, CombinesAircraftWithTheirIdentifiers) {
 TEST_F(AircraftStateWriterTest, PreservesSingleAircraftColumns) {
   AircraftStateWriter writer;
   writer.SetScenarioName((directory / "single").string());
-  writer.Gather(
-      {mitre::oss::simcore::AircraftState::Builder(7, Units::SecondsTime(5))
-           .Build()});
+  writer.Gather({mitre::oss::simcore::AircraftState::Builder(7, Units::SecondsTime(5)).Build()});
   writer.Finish();
   const auto rows = ReadCsv(directory / "single_AcStates.csv");
   ASSERT_EQ(rows.size(), 2);
-  EXPECT_EQ(rows[0],
-            (std::vector<std::string>{
-                "Time[sec]", "V(ias)[m/s]", "V(tas)[m/s]", "vRate[m/s]", "x[m]",
-                "y[m]", "h[m]", "gs[mps]", "latitude[deg]", "longitude[deg]"}));
+  EXPECT_EQ(rows[0], (std::vector<std::string>{"Time[sec]", "V(ias)[m/s]", "V(tas)[m/s]", "vRate[m/s]", "x[m]", "y[m]",
+                                               "h[m]", "gs[mps]", "latitude[deg]", "longitude[deg]"}));
   ASSERT_EQ(rows[1].size(), 10);
   EXPECT_DOUBLE_EQ(std::stod(rows[1][0]), 5);
 }

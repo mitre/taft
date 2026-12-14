@@ -45,22 +45,18 @@ WeatherTruthFromStaticData::WeatherTruthFromStaticData()
       weather_data_point_(),
       wind_interpolator_(std::make_shared<WindInterpolator>()),
       data_index_(DataIndexParameter::SIMULATION_TIME) {
-  m_wind =
-      std::static_pointer_cast<mitre::oss::simcore::Wind>(wind_interpolator_);
+  m_wind = std::static_pointer_cast<mitre::oss::simcore::Wind>(wind_interpolator_);
   SetAtmosphere(std::make_shared<ATMOSPHERE_IMPL>());
 }
 
-void WeatherTruthFromStaticData::Update(
-    const mitre::oss::simcore::SimulationTime& simulation_time,
-    const Units::Length& current_distance_to_go,
-    const Units::Length& altitude_msl) {
-  if (weather_data_points_by_time_.empty() ||
-      weather_data_points_by_dtg_.empty()) {
+void WeatherTruthFromStaticData::Update(const mitre::oss::simcore::SimulationTime& simulation_time,
+                                        const Units::Length& current_distance_to_go,
+                                        const Units::Length& altitude_msl) {
+  if (weather_data_points_by_time_.empty() || weather_data_points_by_dtg_.empty()) {
     throw std::runtime_error("Weather data has not been initialized");
   }
   if (data_index_ == DataIndexParameter::SIMULATION_TIME) {
-    auto it = weather_data_points_by_time_.lower_bound(
-        simulation_time.GetCurrentSimulationTime());
+    auto it = weather_data_points_by_time_.lower_bound(simulation_time.GetCurrentSimulationTime());
     Units::Time sample_time;
     if (it == weather_data_points_by_time_.end()) {
       auto rit = weather_data_points_by_time_.rbegin();
@@ -80,33 +76,27 @@ void WeatherTruthFromStaticData::Update(
     }
     weather_data_point_ = weather_data_points_by_dtg_[sample_distance_to_go];
   }
-  m_temperature =
-      Units::KelvinTemperature(weather_data_point_.temperature.value());
+  m_temperature = Units::KelvinTemperature(weather_data_point_.temperature.value());
   wind_interpolator_->UpdateWindDataPoint(weather_data_point_);
   LoadConditionsAt(Units::ZERO_ANGLE, Units::ZERO_ANGLE, altitude_msl);
 }
 
-Units::KelvinTemperature WeatherTruthFromStaticData::Initialize(
-    const std::string& env_csv_file, const Units::Length& altitude,
-    DataIndexParameter primary_index) {
+Units::KelvinTemperature WeatherTruthFromStaticData::Initialize(const std::string& env_csv_file,
+                                                                const Units::Length& altitude,
+                                                                DataIndexParameter primary_index) {
   data_index_ = primary_index;
   LoadEnvFile(env_csv_file);
   // use the selected CSV temperature for conversions
   m_temperature_available = true;
-  Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME),
-         Units::Infinity(), altitude);
+  Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::Infinity(), altitude);
 
   const ATMOSPHERE_IMPL basic_atm;
-  Units::Temperature offset_difference =
-      GetTemperature() - basic_atm.GetTemperature(altitude);
-  Units::Temperature offset =
-      basic_atm.GetTemperatureOffset() + offset_difference;
-  std::shared_ptr<mitre::oss::simcore::Atmosphere> atmosphere_with_offset =
-      std::make_shared<ATMOSPHERE_IMPL>(offset);
+  Units::Temperature offset_difference = GetTemperature() - basic_atm.GetTemperature(altitude);
+  Units::Temperature offset = basic_atm.GetTemperatureOffset() + offset_difference;
+  std::shared_ptr<mitre::oss::simcore::Atmosphere> atmosphere_with_offset = std::make_shared<ATMOSPHERE_IMPL>(offset);
   SetAtmosphere(atmosphere_with_offset);
 
-  Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME),
-         Units::Infinity(), altitude);
+  Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::Infinity(), altitude);
   return offset;
 }
 
@@ -115,8 +105,7 @@ void WeatherTruthFromStaticData::LoadEnvFile(const std::string& env_csv_file) {
   weather_data_points_by_dtg_.clear();
   for (const auto& row : loader::ReadNumericCsv(env_csv_file, 7, 1)) {
     if (row[6] <= 0) {
-      throw std::runtime_error(env_csv_file +
-                               ": Kelvin temperature must be positive");
+      throw std::runtime_error(env_csv_file + ": Kelvin temperature must be positive");
     }
     WindInterpolator::WeatherDataPoint point;
     point.Vwx = Units::MetersPerSecondSpeed(row[2]);
@@ -129,13 +118,11 @@ void WeatherTruthFromStaticData::LoadEnvFile(const std::string& env_csv_file) {
   }
 }
 
-void WeatherTruthFromStaticData::LoadConditionsAt(
-    const Units::Angle latitude, const Units::Angle longitude,
-    const Units::Length altitude) {
+void WeatherTruthFromStaticData::LoadConditionsAt(const Units::Angle latitude, const Units::Angle longitude,
+                                                  const Units::Length altitude) {
   getAtmosphere()->AirDensity(altitude, m_density, m_pressure);
 
-  const double kMetersPerThousandFeet(
-      Units::MetersLength(Units::FeetLength(1000)).value());
+  const double kMetersPerThousandFeet(Units::MetersLength(Units::FeetLength(1000)).value());
 
   // set the WindStack bounds based on altitude
   int middle_thousand = round(altitude / Units::FeetLength(1000));
@@ -147,10 +134,8 @@ void WeatherTruthFromStaticData::LoadConditionsAt(
   for (int i = east_west().GetMinRow(); i <= east_west().GetMaxRow(); i++) {
     double alt_meters = (i - 1) * kMetersPerThousandFeet;
     // Using the same wind vector for every altitude
-    east_west().Insert(i, Units::MetersLength(alt_meters),
-                       weather_data_point_.Vwx);
-    north_south().Insert(i, Units::MetersLength(alt_meters),
-                         weather_data_point_.Vwy);
+    east_west().Insert(i, Units::MetersLength(alt_meters), weather_data_point_.Vwx);
+    north_south().Insert(i, Units::MetersLength(alt_meters), weather_data_point_.Vwy);
   }
 }
 

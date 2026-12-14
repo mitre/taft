@@ -53,71 +53,59 @@ class GuidanceFromStaticData final : mitre::oss::simcore::GuidanceCalculator {
     std::vector<double> m_ground_speed_mps;
   };
   struct PlannedDescentParameters {
-    PlannedDescentParameters()
-        : planned_transition_altitude(Units::Infinity()),
-          planned_cruise_mach(0) {}
+    PlannedDescentParameters() : planned_transition_altitude(Units::Infinity()), planned_cruise_mach(0) {}
     Units::Length planned_transition_altitude;
     double planned_cruise_mach;
   };
 
   GuidanceFromStaticData();
 
-  GuidanceFromStaticData(
-      const std::vector<mitre::oss::simcore::HorizontalPath>& horizontal_path,
-      const VerticalData& vertical_path,
-      const PlannedDescentParameters& planned_descent_parameters);
+  GuidanceFromStaticData(const std::vector<mitre::oss::simcore::HorizontalPath>& horizontal_path,
+                         const VerticalData& vertical_path, const PlannedDescentParameters& planned_descent_parameters);
 
-  mitre::oss::simcore::Guidance Update(
-      const mitre::oss::simcore::AircraftState& state) override;
+  mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::AircraftState& state) override;
 
   const VerticalData& GetVerticalData() const;
 
   const Units::MetersLength GetEstimatedDistanceAlongPath() const;
 
-  const std::vector<mitre::oss::simcore::HorizontalPath>&
-  GetHorizontalTrajectory() const;
+  const std::vector<mitre::oss::simcore::HorizontalPath>& GetHorizontalTrajectory() const;
 
  private:
   static log4cplus::Logger logger_;
   enum TurnDirection { kLeft, kRight };
 
   TurnDirection GetTurnDirection(const Units::Angle course_change);
-  mitre::oss::simcore::Guidance CalculateVerticalGuidance(
-      const mitre::oss::simcore::AircraftState& state,
-      const Units::MetersLength& estimated_distance_to_go,
-      const Units::UnsignedAngle& estimated_course);
-  mitre::oss::simcore::Guidance CalculateHorizontalGuidance(
-      const mitre::oss::simcore::AircraftState& state,
-      const Units::MetersLength& estimated_distance_to_go,
-      const Units::UnsignedAngle& estimated_course);
+  mitre::oss::simcore::Guidance CalculateVerticalGuidance(const mitre::oss::simcore::AircraftState& state,
+                                                          const Units::MetersLength& estimated_distance_to_go,
+                                                          const Units::UnsignedAngle& estimated_course);
+  mitre::oss::simcore::Guidance CalculateHorizontalGuidance(const mitre::oss::simcore::AircraftState& state,
+                                                            const Units::MetersLength& estimated_distance_to_go,
+                                                            const Units::UnsignedAngle& estimated_course);
 
   VerticalData vertical_data_;
   std::vector<mitre::oss::simcore::HorizontalPath> horizontal_trajectory_;
-  mitre::oss::simcore::AlongPathDistanceCalculator
-      decrementing_distance_calculator_;
+  mitre::oss::simcore::AlongPathDistanceCalculator decrementing_distance_calculator_;
   mitre::oss::simcore::PositionCalculator decrementing_position_calculator_;
   Units::Length estimated_distance_to_go_;
   mitre::oss::simcore::Guidance previous_guidance_;
   PlannedDescentParameters planned_descent_parameters_;
 };
 
-inline const Units::MetersLength
-GuidanceFromStaticData::GetEstimatedDistanceAlongPath() const {
+inline const Units::MetersLength GuidanceFromStaticData::GetEstimatedDistanceAlongPath() const {
   return estimated_distance_to_go_;
 }
 
-inline const std::vector<mitre::oss::simcore::HorizontalPath>&
-GuidanceFromStaticData::GetHorizontalTrajectory() const {
+inline const std::vector<mitre::oss::simcore::HorizontalPath>& GuidanceFromStaticData::GetHorizontalTrajectory() const {
   return horizontal_trajectory_;
 }
 
-inline const GuidanceFromStaticData::VerticalData&
-GuidanceFromStaticData::GetVerticalData() const {
+inline const GuidanceFromStaticData::VerticalData& GuidanceFromStaticData::GetVerticalData() const {
   return vertical_data_;
 }
 
-inline GuidanceFromStaticData::TurnDirection
-GuidanceFromStaticData::GetTurnDirection(const Units::Angle course_change) {
+inline GuidanceFromStaticData::TurnDirection GuidanceFromStaticData::GetTurnDirection(
+    const Units::Angle course_change) {
   if (course_change > Units::ZERO_ANGLE) {
     return kLeft;
   } else {

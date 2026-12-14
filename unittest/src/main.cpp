@@ -25,8 +25,7 @@
 GTEST_API_ int main(int argc, char** argv) {
   log4cplus::Initializer initializer;
   mitre::oss::simcore::LoadLoggerProperties();
-  log4cplus::Logger logger =
-      log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
+  log4cplus::Logger logger = log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("main"));
   LOG4CPLUS_INFO(logger, "Running main()");
   testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

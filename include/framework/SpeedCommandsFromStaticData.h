@@ -31,29 +31,24 @@
 
 namespace mitre::oss::taft {
 
-class SpeedCommandsFromStaticData final
-    : public mitre::oss::simcore::FlightDeckApplication {
+class SpeedCommandsFromStaticData final : public mitre::oss::simcore::FlightDeckApplication {
  public:
   struct SpeedRecord {
-    SpeedRecord()
-        : simtime(Units::infinity()), speed_command(Units::infinity()) {}
+    SpeedRecord() : simtime(Units::infinity()), speed_command(Units::infinity()) {}
     Units::SecondsTime simtime;
     Units::MetersPerSecondSpeed speed_command;
   };
   SpeedCommandsFromStaticData();
-  SpeedCommandsFromStaticData(
-      const std::vector<SpeedCommandsFromStaticData::SpeedRecord>& speed_data,
-      Units::Time pilot_delay_duration);
+  SpeedCommandsFromStaticData(const std::vector<SpeedCommandsFromStaticData::SpeedRecord>& speed_data,
+                              Units::Time pilot_delay_duration);
   ~SpeedCommandsFromStaticData() = default;
 
-  void Initialize(mitre::oss::simcore::FlightDeckApplicationInitializer&
-                      initializer_visitor) override;
+  void Initialize(mitre::oss::simcore::FlightDeckApplicationInitializer& initializer_visitor) override;
 
-  mitre::oss::simcore::Guidance Update(
-      const mitre::oss::simcore::SimulationTime& simtime,
-      const mitre::oss::simcore::Guidance& current_guidance,
-      const mitre::oss::simcore::DynamicsState& dynamics_state,
-      const mitre::oss::simcore::AircraftState& own_state) override;
+  mitre::oss::simcore::Guidance Update(const mitre::oss::simcore::SimulationTime& simtime,
+                                       const mitre::oss::simcore::Guidance& current_guidance,
+                                       const mitre::oss::simcore::DynamicsState& dynamics_state,
+                                       const mitre::oss::simcore::AircraftState& own_state) override;
 
   bool IsActive() const override;
 

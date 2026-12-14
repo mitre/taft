@@ -3,3 +3,4 @@ BasedOnStyle: Google
 BreakStringLiterals: false
 ReflowComments: false
 SortIncludes: false
+ColumnLimit: 120

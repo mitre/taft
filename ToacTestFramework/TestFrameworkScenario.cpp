@@ -40,28 +40,22 @@
 
 namespace mitre::oss::taft {
 
-log4cplus::Logger TestFrameworkScenario::logger_ =
-    log4cplus::Logger::getInstance("TestFrameworkScenario");
+log4cplus::Logger TestFrameworkScenario::logger_ = log4cplus::Logger::getInstance("TestFrameworkScenario");
 
-TestFrameworkScenario::TestFrameworkScenario(
-    const ScenarioConfiguration& configuration,
-    const FmsTestBenchFactory& bench_factory) {
+TestFrameworkScenario::TestFrameworkScenario(const ScenarioConfiguration& configuration,
+                                             const FmsTestBenchFactory& bench_factory) {
   SetScenarioName(configuration.GetScenarioName());
 #ifdef MITRE_BADA3_LIBRARY
   if (configuration.bada_data_path.empty()) {
-    throw std::runtime_error(configuration.source_file.string() +
-                             ": bada_data_path: required by the BADA provider");
+    throw std::runtime_error(configuration.source_file.string() + ": bada_data_path: required by the BADA provider");
   }
-  aaesim::bada::Bada3Factory::SetBadaDataPath(
-      configuration.bada_data_path.string(),
-      mitre::oss::simcore::Atmosphere::AtmosphereType::BADA37);
+  aaesim::bada::Bada3Factory::SetBadaDataPath(configuration.bada_data_path.string(),
+                                              mitre::oss::simcore::Atmosphere::AtmosphereType::BADA37);
 #endif
   int aircraft_id = 1;
   for (const auto& aircraft : configuration.aircraft) {
-    auto bench = bench_factory ? bench_factory(aircraft, aircraft_id)
-                               : std::make_shared<NullFmsTestBench>();
-    aircraft_in_scenario_.push_back(
-        FrameworkAircraftLoader(aircraft, aircraft_id, bench).BuildAircraft());
+    auto bench = bench_factory ? bench_factory(aircraft, aircraft_id) : std::make_shared<NullFmsTestBench>();
+    aircraft_in_scenario_.push_back(FrameworkAircraftLoader(aircraft, aircraft_id, bench).BuildAircraft());
     ++aircraft_id;
   }
 }
@@ -83,18 +77,14 @@ void TestFrameworkScenario::SimulateAllIterations() {
   writer.Finish();
 }
 
-bool TestFrameworkScenario::AdvanceAllAircraft(
-    mitre::oss::simcore::SimulationTime& time) {
+bool TestFrameworkScenario::AdvanceAllAircraft(mitre::oss::simcore::SimulationTime& time) {
   bool all_aircraft_complete = true;
-  auto advance_aircraft =
-      [&all_aircraft_complete,
-       &time](std::shared_ptr<TestFrameworkAircraft>& aircraft) {
-        bool aircraft_finished = aircraft->Update(time);
+  auto advance_aircraft = [&all_aircraft_complete, &time](std::shared_ptr<TestFrameworkAircraft>& aircraft) {
+    bool aircraft_finished = aircraft->Update(time);
 
-        all_aircraft_complete = all_aircraft_complete && aircraft_finished;
-      };
-  std::for_each(aircraft_in_scenario_.begin(), aircraft_in_scenario_.end(),
-                advance_aircraft);
+    all_aircraft_complete = all_aircraft_complete && aircraft_finished;
+  };
+  std::for_each(aircraft_in_scenario_.begin(), aircraft_in_scenario_.end(), advance_aircraft);
   return all_aircraft_complete;
 }
 

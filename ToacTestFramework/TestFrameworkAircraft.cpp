@@ -50,29 +50,23 @@ bool TestFrameworkAircraft::Update(const SimulationTime& time) {
 
   const AircraftState& previous_state = states_.back();
 
-  weather_truth_->Update(time, fms_test_bench_->GetDistanceToGo(),
-                         previous_state.GetAltitudeMsl());
+  weather_truth_->Update(time, fms_test_bench_->GetDistanceToGo(), previous_state.GetAltitudeMsl());
 
-  const Guidance current_guidance =
-      fms_test_bench_->Update(time, previous_state);
+  const Guidance current_guidance = fms_test_bench_->Update(time, previous_state);
   if (!current_guidance.IsValid()) {
-    throw std::runtime_error(
-        "FMS test bench returned invalid guidance for aircraft " +
-        std::to_string(previous_state.GetUniqueId()));
+    throw std::runtime_error("FMS test bench returned invalid guidance for aircraft " +
+                             std::to_string(previous_state.GetUniqueId()));
   }
-  AircraftState state_result = dynamics_->Update(
-      previous_state.GetUniqueId(), time, current_guidance, aircraft_control_);
+  AircraftState state_result =
+      dynamics_->Update(previous_state.GetUniqueId(), time, current_guidance, aircraft_control_);
   SaveState(state_result);
 
   return IsFinished();
 }
 
-void TestFrameworkAircraft::SaveState(AircraftState& state) {
-  states_.push_back(state);
-}
+void TestFrameworkAircraft::SaveState(AircraftState& state) { states_.push_back(state); }
 
-std::shared_ptr<TestFrameworkAircraft> TestFrameworkAircraft::Builder::Build()
-    const {
+std::shared_ptr<TestFrameworkAircraft> TestFrameworkAircraft::Builder::Build() const {
   return std::make_shared<TestFrameworkAircraft>(*this);
 }
 
@@ -88,23 +82,19 @@ TestFrameworkAircraft::TestFrameworkAircraft(const Builder& builder)
   }
 }
 
-TestFrameworkAircraft::Builder*
-TestFrameworkAircraft::Builder::WithAircraftPerformance(
-    std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>&
-        performance) {
+TestFrameworkAircraft::Builder* TestFrameworkAircraft::Builder::WithAircraftPerformance(
+    std::shared_ptr<mitre::oss::simcore::FixedMassAircraftPerformance>& performance) {
   performance_ = performance;
   return this;
 }
 
-TestFrameworkAircraft::Builder*
-TestFrameworkAircraft::Builder::WithAircraftDynamics(
+TestFrameworkAircraft::Builder* TestFrameworkAircraft::Builder::WithAircraftDynamics(
     std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics>& dynamics) {
   aircraft_dynamics_model_ = dynamics;
   return this;
 }
 
-TestFrameworkAircraft::Builder*
-TestFrameworkAircraft::Builder::WithAircraftControl(
+TestFrameworkAircraft::Builder* TestFrameworkAircraft::Builder::WithAircraftControl(
     std::shared_ptr<mitre::oss::simcore::AircraftControl>& control) {
   aircraft_control_ = control;
   return this;
@@ -116,15 +106,13 @@ TestFrameworkAircraft::Builder* TestFrameworkAircraft::Builder::WithTrueWeather(
   return this;
 }
 
-TestFrameworkAircraft::Builder*
-TestFrameworkAircraft::Builder::WithFmsTestBench(
+TestFrameworkAircraft::Builder* TestFrameworkAircraft::Builder::WithFmsTestBench(
     const std::shared_ptr<FmsTestBench>& bench) {
   fms_test_bench_ = bench;
   return this;
 }
 
-TestFrameworkAircraft::Builder*
-TestFrameworkAircraft::Builder::WithInitialState(
+TestFrameworkAircraft::Builder* TestFrameworkAircraft::Builder::WithInitialState(
     const mitre::oss::simcore::AircraftState& initial_state) {
   initial_state_ = initial_state;
   return this;

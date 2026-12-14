@@ -34,8 +34,7 @@
 namespace mitre::oss::taft {
 class TestFrameworkScenario final : public mitre::oss::simcore::Scenario {
  public:
-  using FmsTestBenchFactory = std::function<std::shared_ptr<FmsTestBench>(
-      const AircraftConfiguration&, int)>;
+  using FmsTestBenchFactory = std::function<std::shared_ptr<FmsTestBench>(const AircraftConfiguration&, int)>;
 
   explicit TestFrameworkScenario(const ScenarioConfiguration& configuration,
                                  const FmsTestBenchFactory& bench_factory = {});

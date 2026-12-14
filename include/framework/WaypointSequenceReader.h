@@ -40,8 +40,7 @@ class WaypointSequenceReader final {
     Units::Angle bank_angle;
     Units::Length turn_radius;
   };
-  explicit WaypointSequenceReader(const std::string& file_name)
-      : filename_(file_name) {}
+  explicit WaypointSequenceReader(const std::string& file_name) : filename_(file_name) {}
   std::vector<WaypointSequenceRow> ReadFile();
 
  private:
