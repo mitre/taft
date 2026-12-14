@@ -7,7 +7,7 @@ It uses the public [aircraft_simulation_core](https://github.com/mitre/aircraft_
   - [Introduction](#introduction)
     - [Software Requirements](#software-requirements)
   - [Build and test](#build-and-test)
-    - [Aircraft Performance Providers](#aircraft-performance-providers)
+    - [Aircraft Performance Provider](#aircraft-performance-provider)
     - [FMS Test Bench Provider](#fms-test-bench-provider)
     - [Run a scenario](#run-a-scenario)
   - [Repository layout](#repository-layout)
@@ -62,11 +62,15 @@ cmake --build build-library --target taft_framework --parallel 2
 
 The framework's CMake alias is `mitre::oss::taft::framework`; the executable's alias is `mitre::oss::taft`.
 
-### Aircraft Performance Providers
+Two key models are not provided by this software: aircraft performance and flight management system.
+These are stubbed-out in this build.
+Users must provide their own implementations to make this test framework useful.
 
-Propagating the aircraft dynamics requires an aircraft-performance implementation.
+### Aircraft Performance Provider
+
+Propagating the aircraft dynamics requires an aircraft performance model implementation.
 MITRE uses [Eurocontrol BADA v3.16](https://www.eurocontrol.int/model/bada) to satisfy this need.
-The public build supplies `NullAircraftPerformance` so that the project can compile and run provider-independent tests, but its performance methods throw when called.
+`NullAircraftPerformance` is supplied so that the project can compile and run provider-independent tests, but its aircraft performance methods will throw when called.
 
 > [!NOTE]
 > 🧑‍💻 This software does not contain a BADA implemenation. You must provide your own.
@@ -90,7 +94,7 @@ Therefore, TAFT does not contain a Flight Managament System or model of one.
 Users must provide their own since that is the system targeted by test procedures.
 
 > [!NOTE]
-> More details are coming on how this is expected to work...
+> 🧑‍💻 Developer details are coming on how this is expected to work...
 
 ### Run a scenario
 
