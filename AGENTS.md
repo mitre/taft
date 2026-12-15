@@ -11,6 +11,10 @@ changing behavior.
 TAFT is a separate Git repository. Run Git and build commands from this repository root.
 Public builds must not depend on sibling checkouts, MITRE-internal services, or licensed data.
 
+## Agent Behavior
+
+- You may not edit documentation files in /docs. They are the developer's responsibility. You may review them and recommend updates.
+
 ## Code organization
 
 - `ToacTestFramework/taft.cpp`: CLI entry point and scenario-file loading.

@@ -63,11 +63,34 @@ TEST_F(WeatherTruthTest, SelectsSampleByDistanceToGo) {
   EXPECT_NEAR(actual_temp.value(), expected_temp.value(), 1e-10);
 }
 
+TEST_F(WeatherTruthTest, CalibratesOffsetAtInitialAltitudeAndUsesSubsequentSamples) {
+  const auto file = Write("environment.csv", weather_header + "0,100,0,0,0,0,225\n1,0,0,0,0,0,260\n");
+  WeatherTruthFromStaticData weather;
+  const Units::FeetLength cruise(35000);
+  const Units::KelvinTemperature expected_offset = Units::KelvinTemperature(225) - weather.getAtmosphere()->GetTemperature(cruise);
+  const auto offset = weather.Initialize(file.string(), cruise, WeatherTruthFromStaticData::SIMULATION_TIME);
+  EXPECT_NEAR(offset.value(), expected_offset.value(), 1e-10);
+  EXPECT_DOUBLE_EQ(weather.GetTemperature().value(), 225);
+  weather.Update(mitre::oss::simcore::SimulationTime::Of(Units::SecondsTime(1)), Units::zero(), Units::FeetLength(3000));
+  EXPECT_DOUBLE_EQ(weather.GetTemperature().value(), 260);
+}
+
 TEST_F(WeatherTruthTest, InitializesZeroWind) {
   WeatherTruthFromStaticData test_weather = WeatherTruthFromStaticData::CreateZeroTruthWind();
   test_weather.Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::zero(), Units::zero());
   Units::KelvinTemperature expected_temp(288.15);
   EXPECT_EQ(test_weather.GetTemperature().value(), expected_temp.value());
+}
+
+TEST_F(WeatherTruthTest, ZeroWindTemperatureTracksAltitude) {
+  auto weather = WeatherTruthFromStaticData::CreateZeroTruthWind();
+  const Units::FeetLength cruise(35000);
+  weather.Update({}, Units::ZERO_LENGTH, cruise);
+  EXPECT_DOUBLE_EQ(weather.GetTemperature().value(), weather.getAtmosphere()->GetTemperature(cruise).value());
+
+  const Units::FeetLength approach(3000);
+  weather.LoadConditionsAt(Units::ZERO_ANGLE, Units::ZERO_ANGLE, approach);
+  EXPECT_DOUBLE_EQ(weather.GetTemperature().value(), weather.getAtmosphere()->GetTemperature(approach).value());
 }
 
 TEST_F(WeatherTruthTest, ReloadRemovesPreviousDistanceSamples) {
@@ -90,7 +113,8 @@ TEST_F(WeatherTruthTest, RejectsMissingFile) {
 
 TEST_F(WeatherTruthTest, RejectsHeaderOnlyAndMalformedData) {
   for (const auto& data : {weather_header, weather_header + "0,0,bad,0,0,0,280\n", weather_header + "0,0,0,0,0,0,nan\n",
-                           weather_header + "0,0,0,0,0,0,0\n"}) {
+                           weather_header + "0,0,0,0,0,0,0\n", weather_header + "0,0,0,0,0,0\n",
+                           weather_header + "0,0,0,0,0,0,nan\n"}) {
     SCOPED_TRACE(data);
     WeatherTruthFromStaticData weather;
     const auto filename = Write("weather.csv", data);

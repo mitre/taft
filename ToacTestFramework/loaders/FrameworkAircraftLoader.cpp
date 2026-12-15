@@ -125,14 +125,11 @@ std::shared_ptr<mitre::oss::simcore::ThreeDOFDynamics> FrameworkAircraftLoader::
 
 std::shared_ptr<WeatherTruthFromStaticData> FrameworkAircraftLoader::BuildTrueWeather(
     const std::string& env_csv_file, const std::string& env_csv_data_index, Units::Length initial_altitude) {
-  if (!env_csv_file.empty()) {
-    auto weather_truth = std::make_shared<WeatherTruthFromStaticData>();
-    weather_truth->Initialize(env_csv_file, initial_altitude,
-                              WeatherTruthFromStaticData::DataIndexFromString(env_csv_data_index));
-    return weather_truth;
-  } else {
-    return std::make_shared<WeatherTruthFromStaticData>(WeatherTruthFromStaticData::CreateZeroTruthWind());
-  }
+  if (env_csv_file.empty()) throw std::invalid_argument("env_csv_file is required");
+  auto weather_truth = std::make_shared<WeatherTruthFromStaticData>();
+  weather_truth->Initialize(env_csv_file, initial_altitude,
+                            WeatherTruthFromStaticData::DataIndexFromString(env_csv_data_index));
+  return weather_truth;
 }
 
 std::shared_ptr<mitre::oss::simcore::AircraftControl> FrameworkAircraftLoader::BuildAircraftControl(

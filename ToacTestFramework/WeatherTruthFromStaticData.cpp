@@ -76,7 +76,6 @@ void WeatherTruthFromStaticData::Update(const mitre::oss::simcore::SimulationTim
     }
     weather_data_point_ = weather_data_points_by_dtg_[sample_distance_to_go];
   }
-  m_temperature = Units::KelvinTemperature(weather_data_point_.temperature.value());
   wind_interpolator_->UpdateWindDataPoint(weather_data_point_);
   LoadConditionsAt(Units::ZERO_ANGLE, Units::ZERO_ANGLE, altitude_msl);
 }
@@ -120,6 +119,8 @@ void WeatherTruthFromStaticData::LoadEnvFile(const std::string& env_csv_file) {
 
 void WeatherTruthFromStaticData::LoadConditionsAt(const Units::Angle latitude, const Units::Angle longitude,
                                                   const Units::Length altitude) {
+  m_temperature = m_temperature_available ? Units::KelvinTemperature(weather_data_point_.temperature.value())
+                                          : getAtmosphere()->GetTemperature(altitude);
   getAtmosphere()->AirDensity(altitude, m_density, m_pressure);
 
   const double kMetersPerThousandFeet(Units::MetersLength(Units::FeetLength(1000)).value());

@@ -116,7 +116,7 @@ class ConfigurationReader {
     Finite(config.initial_mass_fraction, field + ".initial_mass_fraction");
     if (config.initial_mass_fraction < 0 || config.initial_mass_fraction > 1)
       Fail(field + ".initial_mass_fraction", "must be between 0 and 1");
-    config.env_csv_file = OptionalPath(node, "env_csv_file", field);
+    config.env_csv_file = Path(node["env_csv_file"], field + ".env_csv_file");
     config.env_data_index = Optional<std::string>(node, "env_data_index", field, "time");
     if (config.env_data_index != "time" && config.env_data_index != "dtg")
       Fail(field + ".env_data_index", "expected time or dtg");
