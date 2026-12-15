@@ -38,8 +38,8 @@
 #include "framework/WindInterpolator.h"
 
 #ifdef MITRE_BADA3_LIBRARY
-#include "bada/BadaAtmosphere37.h"
-#define ATMOSPHERE_IMPL aaesim::bada::BadaAtmosphere37
+#include "bada/BadaAtmosphere316.h"
+#define ATMOSPHERE_IMPL aaesim::bada::BadaAtmosphere316
 #else
 #include "public/USStandardAtmosphere1976.h"
 #define ATMOSPHERE_IMPL mitre::oss::simcore::USStandardAtmosphere1976
