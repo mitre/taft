@@ -32,6 +32,7 @@ namespace {
 const std::string kScenarioYaml = R"(aircraft:
   - ac_type: JET
     speed_management_type: pitch
+    env_csv_file: weather.csv
 )";
 
 std::string Replace(std::string text, const std::string& old, const std::string& replacement) {
@@ -64,7 +65,7 @@ TEST_F(ConfigurationTest, AppliesDefaultsWithoutConstructingAircraft) {
   EXPECT_EQ(aircraft.initial_time_seconds, 0);
   EXPECT_DOUBLE_EQ(aircraft.initial_mass_fraction, 0.5);
   EXPECT_EQ(aircraft.env_data_index, "time");
-  EXPECT_TRUE(aircraft.env_csv_file.empty());
+  EXPECT_EQ(aircraft.env_csv_file, directory / "weather.csv");
   EXPECT_TRUE(aircraft.fms_test_bench_inputs.rta_clearance_file.empty());
   EXPECT_TRUE(aircraft.fms_test_bench_inputs.flight_plan_file.empty());
   EXPECT_TRUE(aircraft.fms_test_bench_inputs.forecast_weather_file.empty());
@@ -74,9 +75,8 @@ TEST_F(ConfigurationTest, AppliesDefaultsWithoutConstructingAircraft) {
 
 TEST_F(ConfigurationTest, ResolvesNestedInputsFromTheirOwnYamlFiles) {
   const auto run_path = Write("runs/run.yaml", "scenarios: [../scenarios/first.yml, ../scenarios/second.yaml]\n");
-  const auto text = kScenarioYaml + R"(    initial_time_seconds: 60
+  const auto text = Replace(kScenarioYaml, "weather.csv", "../weather.csv") + R"(    initial_time_seconds: 60
     initial_mass_fraction: 0.7
-    env_csv_file: ../weather.csv
     env_data_index: dtg
     fms_test_bench:
       rta_clearance_file: ../inputs/clearance.txt
@@ -120,6 +120,7 @@ TEST_F(ConfigurationTest, AcceptsMultipleAircraft) {
       flight_plan_file: first-route.txt
   - ac_type: OTHER
     speed_management_type: thrust
+    env_csv_file: weather.csv
     fms_test_bench:
       flight_plan_file: ')" +
                     absolute_route.generic_string() + "'\n";
@@ -196,6 +197,8 @@ INSTANTIATE_TEST_SUITE_P(
         std::make_pair(kScenarioYaml + "    initial_time_seconds: 1.5\n", "initial_time_seconds"),
         std::make_pair(kScenarioYaml + "    initial_mass_fraction: 1.1\n", "initial_mass_fraction"),
         std::make_pair(kScenarioYaml + "    initial_mass_fraction: .nan\n", "initial_mass_fraction"),
+        std::make_pair(Replace(kScenarioYaml, "    env_csv_file: weather.csv\n", ""), "aircraft[0].env_csv_file"),
+        std::make_pair(Replace(kScenarioYaml, "weather.csv", "''"), "aircraft[0].env_csv_file: must not be empty"),
         std::make_pair(kScenarioYaml + "    env_data_index: other\n", "env_data_index"),
         std::make_pair(kScenarioYaml + "    fms_test_bench: []\n", "aircraft[0].fms_test_bench: expected a mapping"),
         std::make_pair(kScenarioYaml + "    fms_test_bench: {unknown: path.txt}\n",

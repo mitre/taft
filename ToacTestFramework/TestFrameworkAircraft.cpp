@@ -77,6 +77,9 @@ TestFrameworkAircraft::TestFrameworkAircraft(const Builder& builder)
       aircraft_control_(builder.GetAircraftControl()),
       bada_calculator_(builder.GetAircraftPerformance()),
       states_{builder.GetInitialState()} {
+  if (!weather_truth_) {
+    throw std::invalid_argument("Aircraft truth weather is required");
+  }
   if (!fms_test_bench_) {
     throw std::invalid_argument("An FMS test bench is required");
   }

@@ -51,8 +51,7 @@ class TestFrameworkAircraft final : public mitre::oss::simcore::ScenarioEntity {
         : performance_(),
           aircraft_dynamics_model_(),
           aircraft_control_(),
-          true_weather_(
-              std::make_shared<WeatherTruthFromStaticData>(WeatherTruthFromStaticData::CreateZeroTruthWind())),
+          true_weather_(),
           fms_test_bench_(),
           initial_state_() {}
     ~Builder() = default;
