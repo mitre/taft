@@ -75,7 +75,7 @@ MITRE uses [Eurocontrol BADA v3.16](https://www.eurocontrol.int/model/bada) to s
 > [!NOTE]
 > 🧑‍💻 This software does not contain a BADA implemenation. You must provide your own.
 
-Extend the pinned simcore [`mitre::oss::simcore::FixedMassAircraftPerformance` interface](https://github.com/mitre/aircraft_simulation_core/blob/2.1.2/include/public/FixedMassAircraftPerformance.h) in your provider library.
+Extend the pinned simcore [`mitre::oss::simcore::FixedMassAircraftPerformance` interface](https://github.com/mitre/aircraft_simulation_core/blob/main/include/public/FixedMassAircraftPerformance.h) in your provider library.
 
 The existing CMake integration hooks are:
 

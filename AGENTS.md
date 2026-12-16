@@ -93,7 +93,7 @@ local. Do not add duplicate cases to increase test counts.
 
 ## Current interfaces and simulation constraints
 
-TAFT pins `aircraft_simulation_core` **2.1.2** and `yaml-cpp` **0.9.0**.
+Use `CMakeLists.txt` as the source for dependency versions.
 Simcore types use `mitre::oss::simcore`; keep provider-owned namespaces unchanged.
 YAML parsing produces plain configuration records before constructing aircraft.
 Keep yaml-cpp types private to the parser. 
@@ -140,8 +140,8 @@ public configuration tests do not require licensed data.
   `docs/README.md`, which GitHub Pages publishes automatically from `main:/docs`.
 - Configure the site in `docs/_config.yml`. Keep its `/taft` base path and use
   absolute GitHub URLs for repository files outside the published docs folder.
-- Keep the `FixedMassAircraftPerformance.h` documentation link aligned with the
-  pinned simcore version. Optional providers must use compatible simcore types.
+- Optional providers must use simcore types compatible with the version pinned
+  in `CMakeLists.txt`.
 
 Use PRs to advance `main`. Do not merge, tag, publish a release, or change
 repository protection settings unless the current task authorizes it.
