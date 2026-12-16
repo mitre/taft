@@ -52,7 +52,7 @@ jobs:
         if: matrix.environment == 'rocky-latest'
         run: dnf install -y gcc gcc-c++ make git python3 python3-pip tar gzip
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -62,7 +62,7 @@ jobs:
           "$RUNNER_TEMP/taft-tools/bin/python" -m pip install cmake==3.31.10
 
       - name: Cache dependency sources
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cpm-cache
           key: cpm-${{ matrix.environment }}-${{ runner.arch }}-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', '.cmake/get_cpm.cmake') }}
@@ -84,7 +84,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.environment }}
           path: build/unittest/*results.xml
@@ -108,7 +108,7 @@ jobs:
           test "$(./bin/TAFT --version | tail -n 1)" = "$expected_version"
 
       - name: Upload release package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.environment }}
           path: dist/*.tar.gz

@@ -20,7 +20,7 @@ jobs:
     name: Documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Build GitHub Pages documentation
@@ -31,7 +31,7 @@ jobs:
       - name: Check the documentation homepage
         run: test -s _site/index.html
       - name: Upload documentation preview
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: documentation-preview
           path: _site/
