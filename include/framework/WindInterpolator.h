@@ -35,6 +35,7 @@ class WindInterpolator final : public mitre::oss::simcore::Wind {
     Units::Speed Vwx, Vwy;
     Units::Frequency dVwx_dh, dVwy_dh;
     Units::AbsKelvinTemperature temperature;
+    Units::Pressure pressure;
   };
   WindInterpolator() = default;
   void UpdateWindDataPoint(const WeatherDataPoint& data_point);

@@ -61,6 +61,7 @@ class WeatherTruthFromStaticData : public mitre::oss::simcore::WeatherTruth {
   static WeatherTruthFromStaticData CreateZeroTruthWind();
   WeatherTruthFromStaticData();
 
+  // Returns the initial sample's temperature difference from the nominal atmosphere.
   Units::KelvinTemperature Initialize(const std::string& env_csv_file, const Units::Length& altitude,
                                       DataIndexParameter primary_index);
 
