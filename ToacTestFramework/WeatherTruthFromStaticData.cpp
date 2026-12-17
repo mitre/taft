@@ -30,6 +30,7 @@
 #include <scalar/Angle.h>
 #include <scalar/Frequency.h>
 #include <scalar/Length.h>
+#include <scalar/Pressure.h>
 #include <scalar/Speed.h>
 #include <scalar/Temperature.h>
 #include <scalar/Time.h>
@@ -83,28 +84,24 @@ void WeatherTruthFromStaticData::Update(const mitre::oss::simcore::SimulationTim
 Units::KelvinTemperature WeatherTruthFromStaticData::Initialize(const std::string& env_csv_file,
                                                                 const Units::Length& altitude,
                                                                 DataIndexParameter primary_index) {
-  data_index_ = primary_index;
   LoadEnvFile(env_csv_file);
-  // use the selected CSV temperature for conversions
+  data_index_ = primary_index;
   m_temperature_available = true;
   Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::Infinity(), altitude);
 
-  const ATMOSPHERE_IMPL basic_atm;
-  Units::Temperature offset_difference = GetTemperature() - basic_atm.GetTemperature(altitude);
-  Units::Temperature offset = basic_atm.GetTemperatureOffset() + offset_difference;
-  std::shared_ptr<mitre::oss::simcore::Atmosphere> atmosphere_with_offset = std::make_shared<ATMOSPHERE_IMPL>(offset);
-  SetAtmosphere(atmosphere_with_offset);
-
-  Update(mitre::oss::simcore::SimulationTime::Of(Units::ZERO_TIME), Units::Infinity(), altitude);
-  return offset;
+  // The shared thrust controller uses the nominal atmosphere to estimate drag.
+  return GetTemperature() - getAtmosphere()->GetTemperature(altitude);
 }
 
 void WeatherTruthFromStaticData::LoadEnvFile(const std::string& env_csv_file) {
-  weather_data_points_by_time_.clear();
-  weather_data_points_by_dtg_.clear();
-  for (const auto& row : loader::ReadNumericCsv(env_csv_file, 7, 1)) {
+  decltype(weather_data_points_by_time_) points_by_time;
+  decltype(weather_data_points_by_dtg_) points_by_dtg;
+  for (const auto& row : loader::ReadNumericCsv(env_csv_file, 8, 1, "Pressure[Pa]")) {
     if (row[6] <= 0) {
       throw std::runtime_error(env_csv_file + ": Kelvin temperature must be positive");
+    }
+    if (row[7] <= 0) {
+      throw std::runtime_error(env_csv_file + ": pressure in pascals must be positive");
     }
     WindInterpolator::WeatherDataPoint point;
     point.Vwx = Units::MetersPerSecondSpeed(row[2]);
@@ -112,16 +109,24 @@ void WeatherTruthFromStaticData::LoadEnvFile(const std::string& env_csv_file) {
     point.dVwx_dh = Units::HertzFrequency(row[4]);
     point.dVwy_dh = Units::HertzFrequency(row[5]);
     point.temperature = Units::AbsKelvinTemperature(row[6]);
-    weather_data_points_by_time_[Units::SecondsTime(row[0])] = point;
-    weather_data_points_by_dtg_[Units::MetersLength(row[1])] = point;
+    point.pressure = Units::PascalsPressure(row[7]);
+    points_by_time[Units::SecondsTime(row[0])] = point;
+    points_by_dtg[Units::MetersLength(row[1])] = point;
   }
+  weather_data_points_by_time_.swap(points_by_time);
+  weather_data_points_by_dtg_.swap(points_by_dtg);
 }
 
 void WeatherTruthFromStaticData::LoadConditionsAt(const Units::Angle latitude, const Units::Angle longitude,
                                                   const Units::Length altitude) {
-  m_temperature = m_temperature_available ? Units::KelvinTemperature(weather_data_point_.temperature.value())
-                                          : getAtmosphere()->GetTemperature(altitude);
-  getAtmosphere()->AirDensity(altitude, m_density, m_pressure);
+  if (m_temperature_available) {
+    m_temperature = Units::KelvinTemperature(weather_data_point_.temperature.value());
+    m_pressure = weather_data_point_.pressure;
+    m_density = m_pressure / (m_temperature * mitre::oss::simcore::R);
+  } else {
+    m_temperature = getAtmosphere()->GetTemperature(altitude);
+    getAtmosphere()->AirDensity(altitude, m_density, m_pressure);
+  }
 
   const double kMetersPerThousandFeet(Units::MetersLength(Units::FeetLength(1000)).value());
 
